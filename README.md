@@ -15,7 +15,7 @@ del cliente. Proyecto ACA de Arquitectura de Software (CUN, Ingeniería de Siste
 <!-- AUTO:estado:inicio -->
 | Fase | Avance | Abiertas | Cerradas |
 |---|---|---|---|
-| [Fase 1 - Definición de API y arquitectura](https://github.com/Yanes3/inventario-multiplataforma/milestone/1) | ████░░░░░░ 35% | 13 | 7 |
+| [Fase 1 - Definición de API y arquitectura](https://github.com/Yanes3/inventario-multiplataforma/milestone/1) | ███░░░░░░░ 33% | 14 | 7 |
 | [Fase 2 - Base de datos y API REST](https://github.com/Yanes3/inventario-multiplataforma/milestone/2) | sin tareas aún | 0 | 0 |
 | [Fase 3 - Clientes web, escritorio y móvil](https://github.com/Yanes3/inventario-multiplataforma/milestone/3) | sin tareas aún | 0 | 0 |
 | [Fase 4 - Despliegue AWS y entregables](https://github.com/Yanes3/inventario-multiplataforma/milestone/4) | ░░░░░░░░░░ 0% | 1 | 0 |
