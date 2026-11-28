@@ -36,12 +36,6 @@ Tablero completo: [issues](https://github.com/stockia-co/inventario-multiplatafo
 | [0005](docs/adr/0005-monolito-modular-modulos-activables.md) | Monolito modular con módulos activables | Aceptada |
 | [0006](docs/adr/0006-planes-comerciales.md) | Planes comerciales que habilitan módulos | Aceptada |
 | [0007](docs/adr/0007-plantilla-sin-datos-importacion-csv.md) | El sistema es una plantilla sin datos, con importación CSV | Aceptada |
-
-**Pendientes (3):**
-
-- [#19](https://github.com/stockia-co/inventario-multiplataforma/issues/19) estrategia de pruebas, ramas y CI
-- [#20](https://github.com/stockia-co/inventario-multiplataforma/issues/20) despliegue en AWS y plan B local
-- [#23](https://github.com/stockia-co/inventario-multiplataforma/issues/23) observabilidad y soporte (salud, logs, métricas, diagnóstico)
 <!-- AUTO:decisiones:fin -->
 
 ## Stack tecnológico
