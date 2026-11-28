@@ -15,7 +15,7 @@ del cliente. Proyecto ACA de Arquitectura de Software (CUN, Ingeniería de Siste
 <!-- AUTO:estado:inicio -->
 | Fase | Avance | Abiertas | Cerradas |
 |---|---|---|---|
-| [Fase 1 - Definición de API y arquitectura](https://github.com/Yanes3/inventario-multiplataforma/milestone/1) | ███░░░░░░░ 33% | 14 | 7 |
+| [Fase 1 - Definición de API y arquitectura](https://github.com/Yanes3/inventario-multiplataforma/milestone/1) | ███░░░░░░░ 32% | 15 | 7 |
 | [Fase 2 - Base de datos y API REST](https://github.com/Yanes3/inventario-multiplataforma/milestone/2) | sin tareas aún | 0 | 0 |
 | [Fase 3 - Clientes web, escritorio y móvil](https://github.com/Yanes3/inventario-multiplataforma/milestone/3) | sin tareas aún | 0 | 0 |
 | [Fase 4 - Despliegue AWS y entregables](https://github.com/Yanes3/inventario-multiplataforma/milestone/4) | ░░░░░░░░░░ 0% | 1 | 0 |
@@ -37,7 +37,7 @@ Tablero completo: [issues](https://github.com/Yanes3/inventario-multiplataforma/
 | [0006](docs/adr/0006-planes-comerciales.md) | Planes comerciales que habilitan módulos | Aceptada |
 | [0007](docs/adr/0007-plantilla-sin-datos-importacion-csv.md) | El sistema es una plantilla sin datos, con importación CSV | Aceptada |
 
-**Pendientes (12):**
+**Pendientes (13):**
 
 - [#9](https://github.com/Yanes3/inventario-multiplataforma/issues/9) mecanismo de licencia del plan
 - [#10](https://github.com/Yanes3/inventario-multiplataforma/issues/10) IVA (tasas colombianas, precio sin IVA)
@@ -51,6 +51,7 @@ Tablero completo: [issues](https://github.com/Yanes3/inventario-multiplataforma/
 - [#18](https://github.com/Yanes3/inventario-multiplataforma/issues/18) generación de reportes PDF
 - [#19](https://github.com/Yanes3/inventario-multiplataforma/issues/19) estrategia de pruebas, ramas y CI
 - [#20](https://github.com/Yanes3/inventario-multiplataforma/issues/20) despliegue en AWS y plan B local
+- [#23](https://github.com/Yanes3/inventario-multiplataforma/issues/23) observabilidad y soporte (salud, logs, métricas, diagnóstico)
 <!-- AUTO:decisiones:fin -->
 
 ## Stack tecnológico
@@ -110,7 +111,7 @@ inventario-multiplataforma/
 <!-- AUTO:equipo:inicio -->
 | Integrante | Commits | Participación |
 |---|---|---|
-| [@Yanes3](https://github.com/Yanes3) | 7 | ██████████ 100% |
+| [@Yanes3](https://github.com/Yanes3) | 8 | ██████████ 100% |
 
 > El trabajo colaborativo vale el 40% de la nota: los aportes deben estar repartidos entre todos los integrantes.
 <!-- AUTO:equipo:fin -->
