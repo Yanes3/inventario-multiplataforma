@@ -1,7 +1,7 @@
 # Arquitectura
 
-> Estado: **decisiones de la Fase 1 cerradas** (ADR 0001 a 0021 en [`adr/`](adr/)). Falta el contrato formal de la
-> API (OpenAPI) y el modelo de datos detallado. Las reglas de negocio vigentes están en [`REGLAS-NEGOCIO.md`](REGLAS-NEGOCIO.md).
+> Estado: **Fase 1 completa** (ADR 0001 a 0022 en [`adr/`](adr/)). Contrato de la API en [`api/openapi/`](../api/openapi/)
+> y esquema en [`database/migrations/`](../database/migrations/). Las reglas de negocio vigentes están en [`REGLAS-NEGOCIO.md`](REGLAS-NEGOCIO.md).
 
 ## Visión general
 
@@ -87,32 +87,50 @@ graph LR
 La **arquitectura objetivo de producción** (RDS Multi-AZ, ECS Fargate, ALB y Secrets Manager) queda documentada,
 pero no se despliega por costo (≈ $94/mes frente a ≈ $31/mes). Ver ADR-0021 y [`TRABAJO-FUTURO.md`](TRABAJO-FUTURO.md).
 
-## Modelo de datos (conceptual)
+## Modelo de datos (ADR-0022)
 
-El detalle se define en la Fase 1 junto con OpenAPI. Las entidades principales y sus decisiones son estas:
+El esquema completo está en [`database/migrations/V1__initial_schema.sql`](../database/migrations/V1__initial_schema.sql).
+El diagrama muestra las tablas principales; los nombres siguen [`GLOSSARY.md`](../GLOSSARY.md).
 
 ```mermaid
 erDiagram
-    SEDE ||--o{ STOCK_SEDE : tiene
-    SEDE ||--o{ RANGO_NUMERACION : autoriza
-    PRODUCTO ||--o{ STOCK_SEDE : se_guarda_en
-    PRODUCTO }o--o{ IMPUESTO : grava
-    CLIENTE ||--o{ FACTURA : compra
-    SEDE ||--o{ FACTURA : emite
-    FACTURA ||--|{ DETALLE_FACTURA : contiene
-    PRODUCTO ||--o{ MOVIMIENTO : registra
-    SEDE ||--o{ MOVIMIENTO : ocurre_en
-    USUARIO }o--o{ SEDE : asignado_a
+    branch ||--o{ branch_stock : "saldo por sede"
+    product ||--o{ branch_stock : ""
+    product }o--o{ tax : "product_tax"
+    branch ||--o{ numbering_range : autoriza
+    app_user }o--o{ branch : "user_branch (sedes asignadas)"
+    customer }o--|| document_type : identifica
+    invoice }o--|| customer : ""
+    invoice }o--|| branch : emite
+    invoice }o--|| numbering_range : numera
+    invoice ||--|{ invoice_line : contiene
+    invoice_line ||--o{ invoice_line_tax : "impuestos copiados"
+    invoice ||--o{ voidance_request : "solicitudes"
+    invoice }o--o| voidance_reason : "motivo de anulación"
+    goods_receipt ||--|{ goods_receipt_line : contiene
+    transfer ||--|{ transfer_line : contiene
+    product ||--o{ stock_movement : "kardex (inmutable)"
+    branch ||--o{ stock_movement : ""
 
-    PRODUCTO { uuid id PK  varchar sku UK  varchar codigo_barras UK  int precio_sin_iva  bool activo }
-    CLIENTE { uuid id PK  varchar tipo_doc  varchar numero  char dv }
-    FACTURA { uuid id PK  varchar numero UK  varchar estado  uuid sede_id FK }
-    MOVIMIENTO { uuid id PK  varchar tipo  int cantidad  int costo_unitario  uuid sede_id FK }
-    USUARIO { uuid id PK  varchar keycloak_sub UK  uuid sede_predeterminada FK }
+    product { uuid id PK  varchar sku UK  varchar barcode UK  numeric unit_price  int default_minimum_stock  bool active  bigint version }
+    branch_stock { uuid branch_id PK  uuid product_id PK  int quantity "CHECK >= 0"  int minimum_stock  numeric average_cost }
+    stock_movement { uuid id PK  varchar type  int quantity "con signo"  int resulting_quantity  numeric unit_cost  varchar reference_kind  uuid reference_id }
+    invoice { uuid id PK  varchar number UK  bigint sequence_number  varchar status  numeric subtotal  numeric tax_total  numeric total  varchar electronic_status }
+    invoice_line { uuid id PK  int line_number  varchar sku  numeric unit_price  numeric unit_cost  numeric total }
+    numbering_range { uuid id PK  varchar prefix  varchar resolution_number  bigint from_number  bigint to_number  bigint next_number }
+    customer { uuid id PK  varchar document_number  varchar check_digit  bool walk_in  bool active }
+    tax { uuid id PK  varchar kind  varchar method  numeric rate  date valid_from }
+    goods_receipt { uuid id PK  varchar supplier_name  varchar supplier_document  uuid client_reference UK }
+    app_user { uuid id PK  varchar keycloak_sub UK  uuid default_branch_id FK }
 ```
 
-- IDs **UUIDv7** (ADR-0013) · precios **sin IVA** (ADR-0009) · stock **por sede** (ADR-0015).
-- El kardex solo admite inserciones; las correcciones se hacen con ajustes o anulaciones (ADR-0016).
+Tablas de soporte: `company_settings` (una fila), `module_state`, `license`, `voidance_reason`, `stock_adjustment`,
+`idempotency_key` y `audit_log` (inmutable).
+
+**Lo que protege la propia base de datos** (verificado en la CI con `database/tests/verify_constraints.sql`):
+stock nunca negativo (RN-27), kardex y auditoría inmutables (RN-31), SKU y documento únicos (RN-51, RN-52), un solo
+"Consumidor final" (RN-53), rangos de numeración válidos (RN-57), anulación con todos sus datos (RN-59), documento del
+proveedor único (RN-65), signo del movimiento según su tipo y total = subtotal + impuestos.
 
 ## Sistema legado
 
@@ -157,3 +175,4 @@ reportes PDF.
 | [0019](adr/0019-pruebas-seguridad-y-flujo-de-trabajo.md) | Pruebas, seguridad y flujo de trabajo en GitHub | #19 |
 | [0020](adr/0020-observabilidad-y-soporte.md) | Observabilidad y soporte | #23 |
 | [0021](adr/0021-despliegue-ec2-por-fases.md) | Despliegue en EC2 con docker-compose, por fases | #20 |
+| [0022](adr/0022-contrato-openapi-y-modelo-de-datos.md) | Contrato OpenAPI v1 y convenciones del modelo de datos | #26 |

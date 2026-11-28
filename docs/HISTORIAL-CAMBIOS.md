@@ -11,3 +11,4 @@
 - 2026-11-28: nuevo documento normativo `docs/REGLAS-NEGOCIO.md` (estado de RN-01 a RN-42 y reglas nuevas RN-43 a RN-70). `LOGICA-NEGOCIO-LEGADO.md` queda congelado como registro histórico.
 - 2026-11-28: nuevo `docs/TRABAJO-FUTURO.md` (trabajo futuro y lecciones aprendidas, para el capítulo 3 del documento IEEE).
 - 2026-11-28: el repositorio se transfiere a la organización de GitHub `stockia-co` (marca **Stockia**). Squash desactivado; Dependabot, secret scanning y push protection activados.
+- 2026-11-28: contrato **OpenAPI 3.1 v1** (`api/openapi/`, 59 operaciones, un archivo por módulo, linter Redocly con reglas propias y mock con Prism), `GLOSSARY.md`, migraciones Flyway V1 a V3 (esquema, catálogos base y paquete de país Colombia) con verificación de restricciones, CI `contrato-y-esquema`, `CONTRIBUTING.md` y ADR-0022. Con esto se completa la Fase 1.

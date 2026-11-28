@@ -39,22 +39,20 @@ inventario-multiplataforma/
 
 Los ejecutables compilados se publican en **GitHub Releases** (etiquetas `v*`).
 
-## Endpoints previstos (borrador)
+## Endpoints (contrato v1)
 
-Se definen formalmente en OpenAPI durante la Fase 1.
+El contrato completo (59 operaciones) está en [`api/openapi/`](../api/openapi/) y es la fuente de verdad (ADR-0022).
+Base: `/api/v1`. Resumen por módulo:
 
-| Recurso | Endpoints |
+| Módulo | Endpoints |
 |---|---|
-| Auth | Login, cambio y recuperación de clave en **Keycloak** (OIDC). La API solo valida tokens |
-| Usuarios | `GET/POST /api/usuarios`, `GET/PUT /api/usuarios/{id}` (sincroniza con Keycloak, asigna rol y sedes) |
-| Módulos y licencia | `GET /api/modulos`, `PUT /api/modulos/{id}`, `POST /api/licencia`, `GET /api/diagnostico` |
-| Sedes | `GET/POST /api/sedes`, `PUT /api/sedes/{id}`, `POST /api/sedes/{id}/rangos` |
-| Impuestos | `GET/POST /api/impuestos`, `PUT /api/impuestos/{id}` |
-| Clientes | `GET/POST /api/clientes`, `GET/PUT /api/clientes/{id}` (inactivar en lugar de borrar) |
-| Productos | `GET/POST /api/productos`, `GET/PUT /api/productos/{id}`, `GET /api/productos?codigoBarras=` |
-| Facturas | `GET/POST /api/facturas`, `GET /api/facturas/{id}`, `GET /api/facturas/{id}/pdf?formato=carta\|tirilla` |
-| Anulaciones | `POST /api/facturas/{id}/solicitudes-anulacion`, `POST /api/facturas/{id}/anulacion` (solo ADMIN) |
-| Inventario | `GET/POST /api/inventario/entradas`, `POST /api/inventario/ajustes`, `GET /api/inventario/alertas`, `GET /api/productos/{id}/kardex`, `GET /api/inventario/stock?sede=` |
-| Importación CSV | `POST /api/importaciones/{productos,clientes,inventario}`, `GET /api/importaciones/{tipo}/plantilla` |
-| Reportes | `GET /api/reportes/{ventas,inventario,kardex,anulaciones}?desde=&hasta=&sede=` (JSON y `.pdf`) |
-| Salud | `GET /actuator/health` |
+| Sesión y configuración | `GET /me`, `GET /modules`, `PUT /modules/{code}`, `GET/PUT /license`, `GET/PUT /settings/company`, `GET /diagnostics`, `GET /audit-log` |
+| Catálogo | `GET/POST /products`, `GET/PUT /products/{id}`, `GET/POST /customers`, `GET/PUT /customers/{id}`, `GET/POST /taxes`, `PUT /taxes/{id}`, `GET /document-types` |
+| Ventas | `GET/POST /invoices`, `GET /invoices/{id}`, `GET /invoices/{id}/pdf`, `POST /invoices/{id}/voidance`, `POST /invoices/{id}/voidance-requests`, `GET /voidance-requests`, `POST /voidance-requests/{id}/approval`, `POST /voidance-requests/{id}/rejection`, `GET /voidance-reasons` |
+| Inventario | `GET/POST /goods-receipts`, `GET /goods-receipts/{id}`, `GET /stock`, `POST /stock-adjustments`, `GET /products/{id}/stock-ledger`, `GET /stock-alerts` |
+| Sedes | `GET/POST /branches`, `PUT /branches/{id}`, `GET/POST /branches/{id}/numbering-ranges` |
+| Usuarios | `GET/POST /users`, `GET/PUT /users/{id}`, `POST /users/{id}/password-reset` |
+| Importación CSV | `GET /imports/{type}/template`, `POST /imports/{type}?dryRun=` |
+| Reportes | `GET /reports/{sales,inventory,stock-ledger,voidances}?format=json\|pdf`, `GET /dashboard` |
+| Traslados | `GET/POST /transfers`, `POST /transfers/{id}/receipt` |
+| Salud | `GET /actuator/health` (fuera de `/api/v1`) |
