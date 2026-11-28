@@ -14,14 +14,23 @@ comparten la misma lógica de negocio:
 
 ## Problema que resuelve
 
-Un pequeño comercio minorista (los datos de ejemplo son de una tienda de ropa interior y pijamas) necesita
-administrar **productos, existencias, clientes, usuarios y facturas** desde cualquier dispositivo:
+Un pequeño comercio minorista necesita administrar **productos, existencias, clientes, usuarios y facturas**
+desde cualquier dispositivo:
 - en el mostrador (escritorio),
 - desde la oficina o la casa (web),
 - y en bodega o en la calle (móvil).
 
 La versión anterior era una aplicación de escritorio aislada que se conectaba directo a MySQL local. Eso impedía usarla
 desde otros dispositivos y tenía fallas de seguridad (ver [`ARQUITECTURA.md`](ARQUITECTURA.md#sistema-legado)).
+
+## El producto es una plantilla
+
+El sistema **no trae datos de ninguna empresa**. Se entrega como una plantilla que cualquier comercio puede
+desplegar y llenar con su propia información:
+- La instalación crea la estructura vacía y un usuario administrador inicial, que debe cambiar su clave al primer ingreso.
+- Cada empresa carga sus productos, clientes e inventario inicial por **importación de archivos CSV**, con plantillas descargables.
+- El repositorio público no contiene datos personales ni claves. Para las demostraciones se usan archivos CSV
+  con datos **ficticios** (`database/ejemplos/`).
 
 ## Actores
 

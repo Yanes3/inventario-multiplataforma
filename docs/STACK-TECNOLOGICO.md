@@ -23,7 +23,8 @@ inventario-multiplataforma/
 ├── web/            # Sitio web
 ├── desktop/        # Cliente de escritorio Java → .exe
 ├── mobile/         # App Android Kotlin → .apk
-├── database/       # Scripts SQL (esquema + datos de ejemplo)
+├── database/       # Scripts SQL (esquema + catálogos), sin datos de empresas
+│   └── ejemplos/   # CSV ficticios para demostración / importación
 ├── releases/       # (o GitHub Releases) .exe y .apk compilados
 ├── docs/           # Documentación técnica y diagramas
 └── README.md
@@ -42,4 +43,5 @@ Se definen formalmente (OpenAPI) en la fase 1.
 | Facturas | `GET/POST /api/facturas` (valida y descuenta stock), `GET /api/facturas/{id}`, `GET /api/facturas/{id}/pdf` |
 | Inventario | `GET/POST /api/inventario/entradas`, `POST /api/inventario/ajustes`, `GET /api/inventario/alertas`, `GET /api/productos/{id}/kardex` |
 | Catálogos | `GET /api/catalogos/{tipos-id,ciudades,iva,perfiles}` |
+| Importación CSV | `POST /api/importaciones/{productos,clientes,inventario}`, `GET /api/importaciones/{tipo}/plantilla` |
 | Reportes | `GET /api/reportes/facturas?desde=&hasta=` |

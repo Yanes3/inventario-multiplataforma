@@ -185,7 +185,28 @@ Las ventas generan movimientos `SALIDA` con `idFactura`. Los ajustes generan mov
 
 Los tres consumen la misma API. Las reglas viven en el servidor, no en los clientes.
 
-## 6. Mapeo hacia la nueva API (borrador)
+## 6. Nuevo proceso: instalación como plantilla e importación CSV
+
+El legado traía los datos de una tienda puestos directamente en el script SQL, incluidos datos personales de clientes y
+claves de usuarios. El nuevo sistema es una **plantilla multiempresa por despliegue**: cada comercio instala su
+propia copia vacía y carga sus datos.
+
+- **RN-36 (instalación limpia):** El script de base de datos crea solo la estructura y los catálogos fijos (tipos de
+  identificación, ciudades, tasas de IVA, perfiles). No incluye datos de ninguna empresa.
+- **RN-37 (administrador inicial):** La primera vez que se inicia el sistema se crea un usuario Administrador con clave
+  temporal, tomada de una variable de entorno. **Debe cambiarla en el primer ingreso** y no puede usar el sistema hasta hacerlo.
+- **RN-38 (importación CSV):** El Administrador puede importar desde CSV: **productos**, **clientes** e
+  **inventario inicial** (código de producto y cantidad, que genera ajustes con motivo `CONTEO`, ver RN-35).
+- **RN-39 (plantillas):** Para cada tipo de importación se puede descargar una plantilla CSV con los encabezados exactos.
+- **RN-40 (validación de la importación):** Antes de grabar, el archivo se valida completo: encabezados, campos
+  obligatorios, tipos, duplicados dentro del archivo y contra la BD, y las mismas reglas del formulario (RN-08, RN-12).
+  Se muestra un resumen con las filas válidas y las filas con error (número de fila y motivo).
+- **RN-41 (todo o nada):** Si hay filas con error, no se importa nada; el usuario corrige el archivo y lo vuelve a subir.
+  Si todo es válido, se graba en una sola transacción.
+- **RN-42 (sin datos sensibles en el repo):** El repositorio no contiene datos personales ni claves. Para las
+  demostraciones se usan CSV ficticios en `database/ejemplos/`.
+
+## 7. Mapeo hacia la nueva API (borrador)
 
 | Regla | Endpoint propuesto |
 |---|---|
@@ -201,3 +222,6 @@ Los tres consumen la misma API. Las reglas viven en el servidor, no en los clien
 | RN-26 | `POST /api/inventario/ajustes` (solo ADMIN) |
 | RN-32 | `GET /api/inventario/alertas` |
 | RN-33 | `GET /api/productos/{id}/kardex?desde=&hasta=` |
+| RN-37 | `PUT /api/auth/clave` (obligatorio si el token indica `debeCambiarClave`) |
+| RN-38…41 | `POST /api/importaciones/{productos,clientes,inventario}?validarSolo=true\|false` (multipart CSV, solo ADMIN) |
+| RN-39 | `GET /api/importaciones/{productos,clientes,inventario}/plantilla` |

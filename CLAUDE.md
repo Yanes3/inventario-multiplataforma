@@ -11,8 +11,8 @@ Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Part
 - [`docs/STACK-TECNOLOGICO.md`](docs/STACK-TECNOLOGICO.md): tecnologías, carpetas, endpoints
 - [`docs/CONTEXTO-NEGOCIO.md`](docs/CONTEXTO-NEGOCIO.md): problema, actores, requisitos de la entrega y rúbrica
 - [`docs/HISTORIAL-CAMBIOS.md`](docs/HISTORIAL-CAMBIOS.md): changelog
-- [`docs/LOGICA-NEGOCIO-LEGADO.md`](docs/LOGICA-NEGOCIO-LEGADO.md): reglas de negocio (legado RN-01..23 + control de inventario nuevo RN-24..35), defectos y mapeo a la API
-- [`docs/legacy/inventory_bd_original.sql`](docs/legacy/inventory_bd_original.sql): esquema original
+- [`docs/LOGICA-NEGOCIO-LEGADO.md`](docs/LOGICA-NEGOCIO-LEGADO.md): reglas de negocio (legado RN-01..23, inventario RN-24..35, plantilla e importación CSV RN-36..42), defectos y mapeo a la API
+- [`docs/legacy/inventory_bd_original.sql`](docs/legacy/inventory_bd_original.sql): esquema original (solo estructura, sin datos)
 
 ## Reglas del proyecto
 
