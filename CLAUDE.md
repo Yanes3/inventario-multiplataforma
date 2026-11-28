@@ -41,3 +41,7 @@ Etiquetas por defecto: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-f
 ### Domain docs
 
 Single-context: `GLOSSARY.md` + `docs/adr/` en la raíz. See `docs/agents/domain.md`.
+
+## README automático
+
+`README.md` tiene secciones entre marcadores `<!-- AUTO:<nombre>:inicio/fin -->` que regenera `scripts/readme/actualizar_readme.py` desde `docs/`, `docs/adr/` y las issues y milestones de GitHub. Lo ejecuta la Action `.github/workflows/actualizar-readme.yml` en cada push a `main` y en cada cambio de issues o milestones. **No edites a mano dentro de los marcadores**: cambia la fuente. Fuera de ellos, el README es manual.

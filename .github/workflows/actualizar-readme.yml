@@ -1,0 +1,53 @@
+name: actualizar-readme
+
+# Regenera las secciones automáticas del README.md (estado de fases, ADR, stack,
+# estructura, documentación y aportes del equipo).
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - README.md
+  issues:
+    types: [opened, closed, reopened, edited, labeled, unlabeled, milestoned, demilestoned, deleted]
+  milestone:
+    types: [created, edited, closed, opened, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: actualizar-readme
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Regenerar README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/readme/actualizar_readme.py
+
+      - name: Commit si hubo cambios
+        run: |
+          if git diff --quiet README.md; then
+            echo "Sin cambios en el README"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs(readme): actualización automática"
+          git pull --rebase origin main
+          git push origin HEAD:main
