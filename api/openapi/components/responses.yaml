@@ -1,0 +1,76 @@
+# Respuestas de error compartidas: todas en RFC 9457 (decisiones 3b y 5c de la #26).
+
+BadRequest:
+  description: Petición mal formada o datos inválidos.
+  content:
+    application/problem+json:
+      schema: { $ref: 'schemas.yaml#/Problem' }
+      example:
+        type: https://stockia.dev/problems/validation-error
+        title: Datos inválidos
+        status: 400
+        code: VALIDATION_ERROR
+        traceId: 7F3A-21
+        errors: [{ field: sku, code: REQUIRED }]
+
+Unauthorized:
+  description: Sin sesión o token vencido.
+  content:
+    application/problem+json:
+      schema: { $ref: 'schemas.yaml#/Problem' }
+      example: { type: https://stockia.dev/problems/unauthorized, title: Sesión requerida, status: 401, code: UNAUTHORIZED, traceId: 7F3A-22 }
+
+Forbidden:
+  description: >-
+    No permitido. `code` indica la causa: ROLE_NOT_ALLOWED, APP_NOT_ALLOWED, BRANCH_NOT_ASSIGNED,
+    MODULE_NOT_IN_PLAN (incluye `requiredPlan`) o MODULE_DISABLED.
+  content:
+    application/problem+json:
+      schema: { $ref: 'schemas.yaml#/Problem' }
+      examples:
+        moduleNotInPlan:
+          value: { type: https://stockia.dev/problems/module-not-in-plan, title: Disponible en el plan Profesional, status: 403, code: MODULE_NOT_IN_PLAN, requiredPlan: PROFESSIONAL, traceId: 7F3A-23 }
+        appNotAllowed:
+          value: { type: https://stockia.dev/problems/app-not-allowed, title: Esta acción se hace desde la web, status: 403, code: APP_NOT_ALLOWED, traceId: 7F3A-24 }
+
+NotFound:
+  description: El recurso no existe.
+  content:
+    application/problem+json:
+      schema: { $ref: 'schemas.yaml#/Problem' }
+      example: { type: https://stockia.dev/problems/not-found, title: No encontrado, status: 404, code: NOT_FOUND, traceId: 7F3A-25 }
+
+Conflict:
+  description: Conflicto con una regla de negocio o con datos existentes (ver `code` y `rule`).
+  content:
+    application/problem+json:
+      schema: { $ref: 'schemas.yaml#/Problem' }
+      example:
+        type: https://stockia.dev/problems/insufficient-stock
+        title: Stock insuficiente
+        status: 409
+        code: INSUFFICIENT_STOCK
+        rule: RN-28
+        traceId: 7F3A-26
+        errors: [{ field: 'lines[0].quantity', code: EXCEEDS_STOCK, meta: { available: '3' } }]
+
+PreconditionFailed:
+  description: La versión cambió desde que se leyó (If-Match no coincide).
+  content:
+    application/problem+json:
+      schema: { $ref: 'schemas.yaml#/Problem' }
+      example: { type: https://stockia.dev/problems/version-mismatch, title: El registro cambió mientras lo editabas, status: 412, code: VERSION_MISMATCH, traceId: 7F3A-27 }
+
+UnprocessableEntity:
+  description: Idempotency-Key reutilizada con un contenido distinto.
+  content:
+    application/problem+json:
+      schema: { $ref: 'schemas.yaml#/Problem' }
+      example: { type: https://stockia.dev/problems/idempotency-key-reused, title: Clave de idempotencia reutilizada, status: 422, code: IDEMPOTENCY_KEY_REUSED, traceId: 7F3A-28 }
+
+PreconditionRequired:
+  description: Falta la cabecera If-Match.
+  content:
+    application/problem+json:
+      schema: { $ref: 'schemas.yaml#/Problem' }
+      example: { type: https://stockia.dev/problems/if-match-required, title: Falta If-Match, status: 428, code: IF_MATCH_REQUIRED, traceId: 7F3A-29 }

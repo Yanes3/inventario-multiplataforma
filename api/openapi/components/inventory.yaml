@@ -1,0 +1,205 @@
+# Esquemas de inventario: entradas, stock, ajustes, kardex, alertas y traslados.
+
+GoodsReceiptLineInput:
+  type: object
+  required: [productId, quantity, unitCost]
+  properties:
+    productId: { $ref: 'schemas.yaml#/Uuid' }
+    quantity: { $ref: 'schemas.yaml#/Quantity' }
+    unitCost: { $ref: 'schemas.yaml#/Money', description: 'Costo unitario para el costo promedio ponderado (RN-70).' }
+
+GoodsReceiptInput:
+  type: object
+  description: Entrada de mercancía en la sede de X-Branch-Id (RN-25).
+  required: [supplierName, supplierDocument, lines]
+  properties:
+    clientReference:
+      $ref: 'schemas.yaml#/Uuid'
+      description: UUIDv7 generado en el dispositivo; con Idempotency-Key permite reenvíos seguros (RN-63, RN-64).
+    supplierName: { type: string, maxLength: 120 }
+    supplierDocument: { type: string, maxLength: 40, description: 'Remisión o factura del proveedor; única por proveedor (RN-65).' }
+    receivedAt: { oneOf: [{ $ref: 'schemas.yaml#/Timestamp' }, { type: 'null' }], description: 'Hora real de recepción si se registró sin conexión.' }
+    observation: { type: [string, 'null'], maxLength: 500 }
+    confirmWarnings:
+      type: boolean
+      default: false
+      description: >-
+        Confirma las alertas de posible duplicado o cantidad atípica (RN-66). Si es falso y hay alertas, responde 409
+        con code=CONFIRMATION_REQUIRED y el detalle en errors[].
+    lines: { type: array, minItems: 1, items: { $ref: '#/GoodsReceiptLineInput' } }
+
+GoodsReceipt:
+  type: object
+  required: [id, branch, supplierName, supplierDocument, receivedAt, registeredBy, lines, audit]
+  properties:
+    id: { $ref: 'schemas.yaml#/Uuid' }
+    branch: { $ref: 'branches.yaml#/BranchSummary' }
+    supplierName: { type: string }
+    supplierDocument: { type: string }
+    receivedAt: { $ref: 'schemas.yaml#/Timestamp' }
+    registeredBy: { type: string }
+    app: { $ref: 'schemas.yaml#/App' }
+    observation: { type: [string, 'null'] }
+    lines:
+      type: array
+      items:
+        type: object
+        required: [productId, sku, description, quantity, unitCost]
+        properties:
+          productId: { $ref: 'schemas.yaml#/Uuid' }
+          sku: { type: string }
+          description: { type: string }
+          quantity: { $ref: 'schemas.yaml#/Quantity' }
+          unitCost: { $ref: 'schemas.yaml#/Money' }
+    audit: { $ref: 'schemas.yaml#/AuditInfo' }
+
+GoodsReceiptList:
+  type: object
+  required: [items, page]
+  properties:
+    items: { type: array, items: { $ref: '#/GoodsReceipt' } }
+    page: { $ref: 'schemas.yaml#/CursorPage' }
+
+StockLevel:
+  type: object
+  required: [productId, sku, name, branch, quantity, minimumStock, belowMinimum, readOnly]
+  properties:
+    productId: { $ref: 'schemas.yaml#/Uuid' }
+    sku: { type: string }
+    name: { type: string }
+    branch: { $ref: 'branches.yaml#/BranchSummary' }
+    quantity: { type: integer, minimum: 0, description: 'Nunca negativo (RN-27).' }
+    minimumStock: { type: integer, minimum: 0 }
+    belowMinimum: { type: boolean }
+    averageCost: { oneOf: [{ $ref: 'schemas.yaml#/Money' }, { type: 'null' }], description: 'Solo para el ADMIN (RN-70).' }
+    readOnly: { type: boolean, description: 'Sede no asignada al usuario: solo consulta (RN-56).' }
+
+StockLevelList:
+  type: object
+  required: [items, page]
+  properties:
+    items: { type: array, items: { $ref: '#/StockLevel' } }
+    page: { $ref: 'schemas.yaml#/OffsetPage' }
+
+AdjustmentReason:
+  type: string
+  enum: [LOSS, DAMAGE, COUNT, OTHER]
+
+StockAdjustmentInput:
+  type: object
+  required: [productId, quantityDelta, reason, observation]
+  properties:
+    productId: { $ref: 'schemas.yaml#/Uuid' }
+    quantityDelta: { type: integer, not: { const: 0 }, description: 'Positivo o negativo; el stock no puede quedar negativo (RN-27).' }
+    reason: { $ref: '#/AdjustmentReason' }
+    observation: { type: string, minLength: 3, maxLength: 500 }
+    unitCost: { oneOf: [{ $ref: 'schemas.yaml#/Money' }, { type: 'null' }], description: 'Requerido si quantityDelta > 0 con motivo COUNT (inventario inicial, RN-35).' }
+
+StockAdjustment:
+  allOf:
+    - { $ref: '#/StockAdjustmentInput' }
+    - type: object
+      required: [id, branchId, resultingQuantity, audit]
+      properties:
+        id: { $ref: 'schemas.yaml#/Uuid' }
+        branchId: { $ref: 'schemas.yaml#/Uuid' }
+        resultingQuantity: { type: integer, minimum: 0 }
+        audit: { $ref: 'schemas.yaml#/AuditInfo' }
+
+MovementType:
+  type: string
+  enum: [RECEIPT, ADJUSTMENT, SALE, VOIDANCE, TRANSFER_OUT, TRANSFER_IN]
+
+StockMovement:
+  type: object
+  description: Movimiento inmutable del kardex (RN-30, RN-31, RN-33).
+  required: [id, occurredAt, type, quantity, resultingQuantity, branchId, userId, reference]
+  properties:
+    id: { $ref: 'schemas.yaml#/Uuid' }
+    occurredAt: { $ref: 'schemas.yaml#/Timestamp' }
+    type: { $ref: '#/MovementType' }
+    quantity: { type: integer, description: 'Con signo.' }
+    resultingQuantity: { type: integer, minimum: 0 }
+    unitCost: { oneOf: [{ $ref: 'schemas.yaml#/Money' }, { type: 'null' }] }
+    averageCostAfter: { oneOf: [{ $ref: 'schemas.yaml#/Money' }, { type: 'null' }] }
+    branchId: { $ref: 'schemas.yaml#/Uuid' }
+    userId: { type: string }
+    reference:
+      type: object
+      required: [kind, id]
+      properties:
+        kind: { type: string, enum: [GOODS_RECEIPT, STOCK_ADJUSTMENT, INVOICE, TRANSFER] }
+        id: { $ref: 'schemas.yaml#/Uuid' }
+        label: { type: [string, 'null'], examples: [CEN-0042] }
+
+StockLedger:
+  type: object
+  required: [productId, items, page]
+  properties:
+    productId: { $ref: 'schemas.yaml#/Uuid' }
+    items: { type: array, items: { $ref: '#/StockMovement' } }
+    page: { $ref: 'schemas.yaml#/CursorPage' }
+
+StockAlert:
+  type: object
+  required: [productId, sku, name, branch, quantity, minimumStock, shortfall]
+  properties:
+    productId: { $ref: 'schemas.yaml#/Uuid' }
+    sku: { type: string }
+    name: { type: string }
+    branch: { $ref: 'branches.yaml#/BranchSummary' }
+    quantity: { type: integer }
+    minimumStock: { type: integer }
+    shortfall: { type: integer, description: 'minimumStock - quantity; se ordena por este valor (RN-32).' }
+
+TransferInput:
+  type: object
+  description: Traslado desde la sede de X-Branch-Id hacia otra sede (módulo traslados).
+  required: [toBranchId, lines]
+  properties:
+    toBranchId: { $ref: 'schemas.yaml#/Uuid' }
+    observation: { type: [string, 'null'], maxLength: 500 }
+    lines:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required: [productId, quantity]
+        properties:
+          productId: { $ref: 'schemas.yaml#/Uuid' }
+          quantity: { $ref: 'schemas.yaml#/Quantity' }
+
+TransferStatus:
+  type: string
+  enum: [IN_TRANSIT, RECEIVED]
+
+Transfer:
+  type: object
+  required: [id, fromBranch, toBranch, status, sentAt, sentBy, lines, audit]
+  properties:
+    id: { $ref: 'schemas.yaml#/Uuid' }
+    fromBranch: { $ref: 'branches.yaml#/BranchSummary' }
+    toBranch: { $ref: 'branches.yaml#/BranchSummary' }
+    status: { $ref: '#/TransferStatus' }
+    sentAt: { $ref: 'schemas.yaml#/Timestamp' }
+    sentBy: { type: string }
+    receivedAt: { oneOf: [{ $ref: 'schemas.yaml#/Timestamp' }, { type: 'null' }] }
+    receivedBy: { type: [string, 'null'] }
+    observation: { type: [string, 'null'] }
+    lines:
+      type: array
+      items:
+        type: object
+        required: [productId, sku, quantity]
+        properties:
+          productId: { $ref: 'schemas.yaml#/Uuid' }
+          sku: { type: string }
+          quantity: { $ref: 'schemas.yaml#/Quantity' }
+    audit: { $ref: 'schemas.yaml#/AuditInfo' }
+
+TransferList:
+  type: object
+  required: [items, page]
+  properties:
+    items: { type: array, items: { $ref: '#/Transfer' } }
+    page: { $ref: 'schemas.yaml#/CursorPage' }

@@ -1,0 +1,182 @@
+# Importación CSV, reportes, indicadores y salud.
+
+import-template:
+  parameters:
+    - { name: type, in: path, required: true, schema: { $ref: '../components/reports.yaml#/ImportType' } }
+  get:
+    operationId: getImportTemplate
+    tags: [Imports]
+    summary: Descargar la plantilla CSV
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: csv-import
+    x-rules: [RN-39]
+    responses:
+      '200':
+        description: Plantilla con los encabezados exactos.
+        content: { text/csv: { schema: { type: string } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+import-run:
+  parameters:
+    - { name: type, in: path, required: true, schema: { $ref: '../components/reports.yaml#/ImportType' } }
+  post:
+    operationId: runImport
+    tags: [Imports]
+    summary: Validar o importar un CSV
+    description: Con `dryRun=true` solo valida. Si hay errores no se importa nada (RN-40, RN-41).
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: csv-import
+    x-rules: [RN-35, RN-38, RN-40, RN-41, RN-51, RN-52]
+    parameters:
+      - { name: dryRun, in: query, schema: { type: boolean, default: true } }
+      - $ref: '../components/parameters.yaml#/BranchHeader'
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [file]
+            properties:
+              file: { type: string, contentMediaType: text/csv }
+    responses:
+      '200':
+        description: Resultado de la validación o importación.
+        content: { application/json: { schema: { $ref: '../components/reports.yaml#/ImportResult' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+report-sales:
+  get:
+    operationId: getSalesReport
+    tags: [Reports]
+    summary: Reporte de ventas (incluye el cierre de caja del EMPLEADO)
+    description: El EMPLEADO solo obtiene sus ventas del día en la sede activa (cierre de caja).
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-22, RN-23, RN-62, RN-68]
+    parameters:
+      - $ref: '../components/parameters.yaml#/From'
+      - $ref: '../components/parameters.yaml#/To'
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - $ref: '../components/parameters.yaml#/ReportFormat'
+    responses:
+      '200':
+        description: Reporte de ventas en JSON o PDF.
+        content:
+          application/json: { schema: { $ref: '../components/reports.yaml#/SalesReport' } }
+          application/pdf: { schema: { type: string, contentMediaType: application/pdf } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+report-inventory:
+  get:
+    operationId: getInventoryReport
+    tags: [Reports]
+    summary: Reporte de inventario valorizado
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-58, RN-68, RN-70]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - $ref: '../components/parameters.yaml#/ReportFormat'
+    responses:
+      '200':
+        description: Inventario en JSON o PDF.
+        content:
+          application/json: { schema: { $ref: '../components/reports.yaml#/InventoryReport' } }
+          application/pdf: { schema: { type: string, contentMediaType: application/pdf } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+report-stock-ledger:
+  get:
+    operationId: getStockLedgerReport
+    tags: [Reports]
+    summary: Reporte de kardex por producto y período
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: inventory-advanced
+    x-rules: [RN-33, RN-68, RN-70]
+    parameters:
+      - { name: productId, in: query, required: true, schema: { $ref: '../components/schemas.yaml#/Uuid' } }
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - $ref: '../components/parameters.yaml#/From'
+      - $ref: '../components/parameters.yaml#/To'
+      - $ref: '../components/parameters.yaml#/ReportFormat'
+    responses:
+      '200':
+        description: Kardex en JSON o PDF.
+        content:
+          application/json: { schema: { $ref: '../components/inventory.yaml#/StockLedger' } }
+          application/pdf: { schema: { type: string, contentMediaType: application/pdf } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+report-voidances:
+  get:
+    operationId: getVoidanceReport
+    tags: [Reports]
+    summary: Reporte de anulaciones por sede, usuario y motivo
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-62, RN-68]
+    parameters:
+      - $ref: '../components/parameters.yaml#/From'
+      - $ref: '../components/parameters.yaml#/To'
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - $ref: '../components/parameters.yaml#/ReportFormat'
+    responses:
+      '200':
+        description: Anulaciones en JSON o PDF.
+        content:
+          application/json: { schema: { $ref: '../components/reports.yaml#/VoidanceReport' } }
+          application/pdf: { schema: { type: string, contentMediaType: application/pdf } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+dashboard:
+  get:
+    operationId: getDashboard
+    tags: [Reports]
+    summary: Panel de indicadores
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: dashboard
+    x-rules: [RN-32, RN-62]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+    responses:
+      '200':
+        description: Indicadores.
+        content: { application/json: { schema: { $ref: '../components/reports.yaml#/Dashboard' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+health:
+  get:
+    operationId: getHealth
+    tags: [Session]
+    summary: Salud del servicio
+    description: Servido por Spring Boot Actuator en /actuator/health (fuera de /api/v1). Público y sin datos sensibles.
+    security: []
+    servers:
+      - url: http://localhost:8080
+    x-roles: [PUBLIC]
+    x-apps: [web, desktop, mobile]
+    x-module: public
+    x-rules: []
+    responses:
+      '200':
+        description: Servicio arriba.
+        content: { application/json: { schema: { $ref: '../components/reports.yaml#/Health' } } }
+      '503':
+        description: Servicio caído.
+        content: { application/json: { schema: { $ref: '../components/reports.yaml#/Health' } } }

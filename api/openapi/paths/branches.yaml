@@ -1,0 +1,112 @@
+# Sedes y numeración (ADR-0015).
+
+branches:
+  get:
+    operationId: listBranches
+    tags: [Branches]
+    summary: Listar sedes
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: core
+    x-rules: [RN-56]
+    parameters:
+      - $ref: '../components/parameters.yaml#/Active'
+    responses:
+      '200':
+        description: Sedes.
+        content: { application/json: { schema: { type: array, items: { $ref: '../components/branches.yaml#/Branch' } } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+  post:
+    operationId: createBranch
+    tags: [Branches]
+    summary: Crear una sede
+    description: Requiere el módulo multisede y respeta el máximo de sedes de la licencia (409 si se supera).
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: multi-branch
+    x-rules: [RN-44, RN-58]
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/branches.yaml#/BranchInput' } } }
+    responses:
+      '201':
+        description: Sede creada.
+        headers:
+          Location: { $ref: '../components/headers.yaml#/Location' }
+          ETag: { $ref: '../components/headers.yaml#/ETag' }
+        content: { application/json: { schema: { $ref: '../components/branches.yaml#/Branch' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+
+branch-by-id:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  put:
+    operationId: updateBranch
+    tags: [Branches]
+    summary: Editar una sede
+    description: Los datos de la sede principal se pueden editar sin el módulo multisede; inactivar sedes lo requiere.
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-58]
+    parameters:
+      - $ref: '../components/parameters.yaml#/IfMatch'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/branches.yaml#/BranchInput' } } }
+    responses:
+      '200':
+        description: Sede actualizada.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/branches.yaml#/Branch' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '412': { $ref: '../components/responses.yaml#/PreconditionFailed' }
+      '428': { $ref: '../components/responses.yaml#/PreconditionRequired' }
+
+numbering-ranges:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  get:
+    operationId: listNumberingRanges
+    tags: [Branches]
+    summary: Resoluciones y rangos de numeración de una sede
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-57]
+    responses:
+      '200':
+        description: Rangos.
+        content: { application/json: { schema: { type: array, items: { $ref: '../components/branches.yaml#/NumberingRange' } } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+  post:
+    operationId: createNumberingRange
+    tags: [Branches]
+    summary: Registrar una resolución y su rango
+    description: El rango no puede solaparse con otro vigente de la misma sede y prefijo (409).
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-57]
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/branches.yaml#/NumberingRangeInput' } } }
+    responses:
+      '201':
+        description: Rango registrado.
+        headers: { Location: { $ref: '../components/headers.yaml#/Location' } }
+        content: { application/json: { schema: { $ref: '../components/branches.yaml#/NumberingRange' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }

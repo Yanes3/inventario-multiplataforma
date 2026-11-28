@@ -1,0 +1,235 @@
+# Ventas: facturas, comprobantes PDF y anulaciones.
+
+invoices:
+  get:
+    operationId: listInvoices
+    tags: [Sales]
+    summary: Listar facturas
+    description: El EMPLEADO solo ve las de sus sedes asignadas.
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-22, RN-55]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - { name: customerId, in: query, schema: { $ref: '../components/schemas.yaml#/Uuid' } }
+      - { name: status, in: query, schema: { $ref: '../components/sales.yaml#/InvoiceStatus' } }
+      - { name: number, in: query, schema: { type: string } }
+      - $ref: '../components/parameters.yaml#/From'
+      - $ref: '../components/parameters.yaml#/To'
+      - $ref: '../components/parameters.yaml#/Limit'
+      - $ref: '../components/parameters.yaml#/Cursor'
+    responses:
+      '200':
+        description: Facturas (más recientes primero).
+        content: { application/json: { schema: { $ref: '../components/sales.yaml#/InvoiceList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+  post:
+    operationId: createInvoice
+    tags: [Sales]
+    summary: Facturar
+    description: >-
+      Valida stock (rechaza toda la factura si falta, RN-28), aplica impuestos (RN-47, RN-49) y numera con el rango
+      de la sede (RN-57). Si el rango está agotado o vencido responde 409 NUMBERING_RANGE_UNAVAILABLE.
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [desktop]
+    x-module: core
+    x-rules: [RN-17, RN-20, RN-21, RN-27, RN-28, RN-30, RN-47, RN-49, RN-50, RN-53, RN-55, RN-57]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchHeader'
+      - $ref: '../components/parameters.yaml#/IdempotencyKey'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/sales.yaml#/InvoiceInput' } } }
+    responses:
+      '201':
+        description: Factura creada.
+        headers: { Location: { $ref: '../components/headers.yaml#/Location' } }
+        content: { application/json: { schema: { $ref: '../components/sales.yaml#/Invoice' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '422': { $ref: '../components/responses.yaml#/UnprocessableEntity' }
+
+invoice-by-id:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  get:
+    operationId: getInvoice
+    tags: [Sales]
+    summary: Consultar una factura
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-21, RN-49, RN-55]
+    responses:
+      '200':
+        description: Factura.
+        content: { application/json: { schema: { $ref: '../components/sales.yaml#/Invoice' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+
+invoice-pdf:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  get:
+    operationId: getInvoicePdf
+    tags: [Sales]
+    summary: Comprobante en PDF (carta o tirilla de 80 mm)
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-50, RN-68]
+    parameters:
+      - { name: format, in: query, schema: { type: string, enum: [letter, receipt], default: letter } }
+    responses:
+      '200':
+        description: PDF del comprobante.
+        content: { application/pdf: { schema: { type: string, contentMediaType: application/pdf } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+
+invoice-voidance:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  post:
+    operationId: voidInvoice
+    tags: [Sales]
+    summary: Anular una factura (solo ADMIN)
+    description: Anulación total; devuelve el stock al costo original con movimientos VOIDANCE (RN-59, RN-61). 409 si ya está anulada.
+    x-roles: [ADMIN]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-31, RN-59, RN-61]
+    parameters:
+      - $ref: '../components/parameters.yaml#/IdempotencyKey'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/sales.yaml#/VoidanceInput' } } }
+    responses:
+      '200':
+        description: Factura anulada.
+        content: { application/json: { schema: { $ref: '../components/sales.yaml#/Invoice' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '422': { $ref: '../components/responses.yaml#/UnprocessableEntity' }
+
+invoice-voidance-requests:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  post:
+    operationId: requestInvoiceVoidance
+    tags: [Sales]
+    summary: Solicitar la anulación (EMPLEADO)
+    description: Queda pendiente hasta que el ADMIN la apruebe o rechace (RN-60). 409 si ya hay una pendiente.
+    x-roles: [EMPLOYEE]
+    x-apps: [desktop]
+    x-module: core
+    x-rules: [RN-55, RN-60]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchHeader'
+      - $ref: '../components/parameters.yaml#/IdempotencyKey'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/sales.yaml#/VoidanceInput' } } }
+    responses:
+      '201':
+        description: Solicitud registrada.
+        headers: { Location: { $ref: '../components/headers.yaml#/Location' } }
+        content: { application/json: { schema: { $ref: '../components/sales.yaml#/VoidanceRequest' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '422': { $ref: '../components/responses.yaml#/UnprocessableEntity' }
+
+voidance-requests:
+  get:
+    operationId: listVoidanceRequests
+    tags: [Sales]
+    summary: Solicitudes de anulación (para el ADMIN)
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-60]
+    parameters:
+      - { name: status, in: query, schema: { $ref: '../components/sales.yaml#/VoidanceRequestStatus' } }
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - $ref: '../components/parameters.yaml#/Limit'
+      - $ref: '../components/parameters.yaml#/Cursor'
+    responses:
+      '200':
+        description: Solicitudes.
+        content: { application/json: { schema: { $ref: '../components/sales.yaml#/VoidanceRequestList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+voidance-request-approval:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  post:
+    operationId: approveVoidanceRequest
+    tags: [Sales]
+    summary: Aprobar una solicitud (anula la factura)
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-59, RN-60, RN-61]
+    parameters:
+      - $ref: '../components/parameters.yaml#/IdempotencyKey'
+    requestBody:
+      content: { application/json: { schema: { $ref: '../components/sales.yaml#/ResolutionInput' } } }
+    responses:
+      '200':
+        description: Solicitud aprobada y factura anulada.
+        content: { application/json: { schema: { $ref: '../components/sales.yaml#/VoidanceRequest' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '422': { $ref: '../components/responses.yaml#/UnprocessableEntity' }
+
+voidance-request-rejection:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  post:
+    operationId: rejectVoidanceRequest
+    tags: [Sales]
+    summary: Rechazar una solicitud
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-60]
+    requestBody:
+      content: { application/json: { schema: { $ref: '../components/sales.yaml#/ResolutionInput' } } }
+    responses:
+      '200':
+        description: Solicitud rechazada.
+        content: { application/json: { schema: { $ref: '../components/sales.yaml#/VoidanceRequest' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+
+voidance-reasons:
+  get:
+    operationId: listVoidanceReasons
+    tags: [Sales]
+    summary: Motivos de anulación
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-59]
+    responses:
+      '200':
+        description: Motivos.
+        content: { application/json: { schema: { type: array, items: { $ref: '../components/sales.yaml#/VoidanceReason' } } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }

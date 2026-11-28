@@ -1,0 +1,278 @@
+# Sesión, configuración, módulos, licencia, diagnóstico, auditoría y usuarios.
+
+me:
+  get:
+    operationId: getMe
+    tags: [Session]
+    summary: Datos del usuario autenticado y sus sedes
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: core
+    x-rules: [RN-37, RN-55]
+    responses:
+      '200':
+        description: Usuario autenticado.
+        headers: { X-License-Warning: { $ref: '../components/headers.yaml#/LicenseWarning' } }
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/Me' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+
+modules:
+  get:
+    operationId: listModules
+    tags: [Session]
+    summary: Estado de los módulos (para mostrar u ocultar pantallas)
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: core
+    x-rules: [RN-43]
+    responses:
+      '200':
+        description: Módulos.
+        content: { application/json: { schema: { type: array, items: { $ref: '../components/admin.yaml#/ModuleState' } } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+
+module-by-code:
+  parameters:
+    - { name: code, in: path, required: true, schema: { $ref: '../components/schemas.yaml#/ModuleCode' } }
+  put:
+    operationId: toggleModule
+    tags: [Session]
+    summary: Encender o apagar un módulo del plan
+    description: >-
+      Solo se pueden encender módulos incluidos en el plan (403 MODULE_NOT_IN_PLAN). Multisede no se apaga con más de una
+      sede activa o con traslados en tránsito (409). Apagar no borra datos y queda auditado (ADR-0005).
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-43, RN-44]
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/admin.yaml#/ModuleToggle' } } }
+    responses:
+      '200':
+        description: Estado actualizado.
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/ModuleState' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+
+license:
+  get:
+    operationId: getLicense
+    tags: [Session]
+    summary: Estado de la licencia
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-43, RN-44]
+    responses:
+      '200':
+        description: Licencia.
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/License' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+  put:
+    operationId: uploadLicense
+    tags: [Session]
+    summary: Cargar una licencia
+    description: Se verifica la firma con la clave pública. Una firma inválida responde 400 INVALID_LICENSE (RN-44).
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-44]
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/admin.yaml#/LicenseUpload' } } }
+    responses:
+      '200':
+        description: Licencia cargada.
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/License' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+company-settings:
+  get:
+    operationId: getCompanySettings
+    tags: [Session]
+    summary: Configuración de la empresa
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: core
+    x-rules: [RN-47, RN-49]
+    responses:
+      '200':
+        description: Configuración.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/CompanySettings' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+  put:
+    operationId: updateCompanySettings
+    tags: [Session]
+    summary: Editar la configuración de la empresa
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-47, RN-49]
+    parameters:
+      - $ref: '../components/parameters.yaml#/IfMatch'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/admin.yaml#/CompanySettings' } } }
+    responses:
+      '200':
+        description: Configuración actualizada.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/CompanySettings' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '412': { $ref: '../components/responses.yaml#/PreconditionFailed' }
+      '428': { $ref: '../components/responses.yaml#/PreconditionRequired' }
+
+diagnostics:
+  get:
+    operationId: getDiagnostics
+    tags: [Session]
+    summary: Diagnóstico para soporte
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-69]
+    responses:
+      '200':
+        description: Diagnóstico.
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/Diagnostics' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+audit-log:
+  get:
+    operationId: listAuditLog
+    tags: [Session]
+    summary: Bitácora de auditoría
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: []
+    parameters:
+      - { name: entityType, in: query, schema: { type: string } }
+      - { name: entityId, in: query, schema: { $ref: '../components/schemas.yaml#/Uuid' } }
+      - { name: actor, in: query, schema: { type: string } }
+      - $ref: '../components/parameters.yaml#/From'
+      - $ref: '../components/parameters.yaml#/To'
+      - $ref: '../components/parameters.yaml#/Limit'
+      - $ref: '../components/parameters.yaml#/Cursor'
+    responses:
+      '200':
+        description: Entradas de auditoría (más recientes primero).
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/AuditList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+users:
+  get:
+    operationId: listUsers
+    tags: [Users]
+    summary: Listar usuarios
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-54]
+    parameters:
+      - $ref: '../components/parameters.yaml#/Query'
+      - $ref: '../components/parameters.yaml#/Active'
+      - $ref: '../components/parameters.yaml#/Page'
+      - $ref: '../components/parameters.yaml#/Size'
+    responses:
+      '200':
+        description: Página de usuarios.
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/UserList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+  post:
+    operationId: createUser
+    tags: [Users]
+    summary: Crear un usuario
+    description: Crea el usuario en Keycloak con cambio de clave obligatorio y guarda sus sedes (ADR-0014).
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-54, RN-55]
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/admin.yaml#/UserInput' } } }
+    responses:
+      '201':
+        description: Usuario creado.
+        headers:
+          Location: { $ref: '../components/headers.yaml#/Location' }
+          ETag: { $ref: '../components/headers.yaml#/ETag' }
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/User' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+
+user-by-id:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  get:
+    operationId: getUser
+    tags: [Users]
+    summary: Consultar un usuario
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-54]
+    responses:
+      '200':
+        description: Usuario.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/User' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+  put:
+    operationId: updateUser
+    tags: [Users]
+    summary: Editar un usuario (rol, sedes, estado)
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-54, RN-55]
+    parameters:
+      - $ref: '../components/parameters.yaml#/IfMatch'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/admin.yaml#/UserInput' } } }
+    responses:
+      '200':
+        description: Usuario actualizado.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/admin.yaml#/User' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '412': { $ref: '../components/responses.yaml#/PreconditionFailed' }
+      '428': { $ref: '../components/responses.yaml#/PreconditionRequired' }
+
+user-password-reset:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  post:
+    operationId: resetUserPassword
+    tags: [Users]
+    summary: Forzar el cambio de clave del usuario
+    description: Keycloak envía el correo de restablecimiento o marca el cambio obligatorio en el próximo ingreso.
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-54]
+    responses:
+      '204': { description: Solicitud enviada. }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }

@@ -1,0 +1,268 @@
+# Módulo de catálogo: productos, clientes, impuestos y tipos de documento (núcleo).
+
+products:
+  get:
+    operationId: listProducts
+    tags: [Catalog]
+    summary: Listar y buscar productos
+    description: Búsqueda por nombre o SKU (prefijo) o por código de barras exacto (RN-15).
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: core
+    x-rules: [RN-15, RN-34, RN-51]
+    parameters:
+      - $ref: '../components/parameters.yaml#/Query'
+      - { name: barcode, in: query, schema: { type: string } }
+      - $ref: '../components/parameters.yaml#/Active'
+      - $ref: '../components/parameters.yaml#/Page'
+      - $ref: '../components/parameters.yaml#/Size'
+      - $ref: '../components/parameters.yaml#/Sort'
+    responses:
+      '200':
+        description: Página de productos.
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/ProductList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+  post:
+    operationId: createProduct
+    tags: [Catalog]
+    summary: Crear un producto
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-12, RN-24, RN-46, RN-48, RN-51]
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/catalog.yaml#/ProductInput' } } }
+    responses:
+      '201':
+        description: Producto creado.
+        headers:
+          Location: { $ref: '../components/headers.yaml#/Location' }
+          ETag: { $ref: '../components/headers.yaml#/ETag' }
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/Product' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+
+product-by-id:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  get:
+    operationId: getProduct
+    tags: [Catalog]
+    summary: Consultar un producto
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: core
+    x-rules: [RN-48]
+    responses:
+      '200':
+        description: Producto.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/Product' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+  put:
+    operationId: updateProduct
+    tags: [Catalog]
+    summary: Editar un producto (incluye inactivar)
+    description: Un producto con historia no se borra; se inactiva con `active=false` (RN-34).
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-12, RN-14, RN-34, RN-46, RN-48, RN-51]
+    parameters:
+      - $ref: '../components/parameters.yaml#/IfMatch'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/catalog.yaml#/ProductInput' } } }
+    responses:
+      '200':
+        description: Producto actualizado.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/Product' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '412': { $ref: '../components/responses.yaml#/PreconditionFailed' }
+      '428': { $ref: '../components/responses.yaml#/PreconditionRequired' }
+
+customers:
+  get:
+    operationId: listCustomers
+    tags: [Catalog]
+    summary: Listar y buscar clientes
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-11, RN-34]
+    parameters:
+      - $ref: '../components/parameters.yaml#/Query'
+      - { name: documentNumber, in: query, schema: { type: string } }
+      - $ref: '../components/parameters.yaml#/Active'
+      - $ref: '../components/parameters.yaml#/Page'
+      - $ref: '../components/parameters.yaml#/Size'
+      - $ref: '../components/parameters.yaml#/Sort'
+    responses:
+      '200':
+        description: Página de clientes.
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/CustomerList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+  post:
+    operationId: createCustomer
+    tags: [Catalog]
+    summary: Registrar un cliente
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-08, RN-09, RN-10, RN-52]
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/catalog.yaml#/CustomerInput' } } }
+    responses:
+      '201':
+        description: Cliente creado.
+        headers:
+          Location: { $ref: '../components/headers.yaml#/Location' }
+          ETag: { $ref: '../components/headers.yaml#/ETag' }
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/Customer' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+
+customer-by-id:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  get:
+    operationId: getCustomer
+    tags: [Catalog]
+    summary: Consultar un cliente
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-52]
+    responses:
+      '200':
+        description: Cliente.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/Customer' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+  put:
+    operationId: updateCustomer
+    tags: [Catalog]
+    summary: Editar un cliente
+    description: Solo el ADMIN puede cambiar `active` (inactivar). "Consumidor final" no se puede inactivar (RN-53).
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop]
+    x-module: core
+    x-rules: [RN-08, RN-09, RN-10, RN-34, RN-52, RN-53]
+    parameters:
+      - $ref: '../components/parameters.yaml#/IfMatch'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/catalog.yaml#/CustomerInput' } } }
+    responses:
+      '200':
+        description: Cliente actualizado.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/Customer' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '412': { $ref: '../components/responses.yaml#/PreconditionFailed' }
+      '428': { $ref: '../components/responses.yaml#/PreconditionRequired' }
+
+taxes:
+  get:
+    operationId: listTaxes
+    tags: [Catalog]
+    summary: Listar impuestos
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: core
+    x-rules: [RN-45]
+    parameters:
+      - $ref: '../components/parameters.yaml#/Active'
+      - $ref: '../components/parameters.yaml#/Page'
+      - $ref: '../components/parameters.yaml#/Size'
+    responses:
+      '200':
+        description: Página de impuestos.
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/TaxList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+  post:
+    operationId: createTax
+    tags: [Catalog]
+    summary: Crear un impuesto
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-45]
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/catalog.yaml#/TaxInput' } } }
+    responses:
+      '201':
+        description: Impuesto creado.
+        headers:
+          Location: { $ref: '../components/headers.yaml#/Location' }
+          ETag: { $ref: '../components/headers.yaml#/ETag' }
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/Tax' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+tax-by-id:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  put:
+    operationId: updateTax
+    tags: [Catalog]
+    summary: Editar o desactivar un impuesto
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: core
+    x-rules: [RN-45]
+    parameters:
+      - $ref: '../components/parameters.yaml#/IfMatch'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/catalog.yaml#/TaxInput' } } }
+    responses:
+      '200':
+        description: Impuesto actualizado.
+        headers: { ETag: { $ref: '../components/headers.yaml#/ETag' } }
+        content: { application/json: { schema: { $ref: '../components/catalog.yaml#/Tax' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '412': { $ref: '../components/responses.yaml#/PreconditionFailed' }
+      '428': { $ref: '../components/responses.yaml#/PreconditionRequired' }
+
+document-types:
+  get:
+    operationId: listDocumentTypes
+    tags: [Catalog]
+    summary: Tipos de documento del país configurado
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: core
+    x-rules: [RN-52]
+    responses:
+      '200':
+        description: Tipos de documento.
+        content: { application/json: { schema: { type: array, items: { $ref: '../components/catalog.yaml#/DocumentType' } } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }

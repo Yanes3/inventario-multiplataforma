@@ -3,10 +3,14 @@
 Sistema de inventario y facturación **Stockia** (web + escritorio + móvil, en Kotlin Compose Multiplatform) sobre una API REST común (Spring Boot 4.2 + Java 25, PostgreSQL 18, Keycloak).
 Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Parte del sistema legado `InventoryApp` (Java Swing + MySQL).
 
-**Repo:** `~/Projects/inventario-multiplataforma` · GitHub `stockia-co/inventario-multiplataforma` · **Estado:** fase 1 — decisiones cerradas (ADR 0001-0021); falta el contrato OpenAPI · **Entrega:** 11/01/2027 (todo subido el 09/01)
+**Repo:** `~/Projects/inventario-multiplataforma` · GitHub `stockia-co/inventario-multiplataforma` · **Estado:** fase 1 completa (ADR 0001-0022, contrato OpenAPI v1 y esquema V1); siguiente: fase 2 · **Entrega:** 11/01/2027 (todo subido el 09/01)
 
 ## Documentación
 
+- [`api/openapi/`](api/openapi/): **contrato OpenAPI v1** (fuente de verdad de la API). Lint: `npx @redocly/cli lint`
+- [`database/migrations/`](database/migrations/): migraciones Flyway; verificación en `database/tests/`
+- [`GLOSSARY.md`](GLOSSARY.md): traducción oficial español → inglés de los términos del negocio
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): estructura, flujo de trabajo y comandos
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): C4, capas, flujos, modelo de datos, problemas del legado, ADR
 - [`docs/STACK-TECNOLOGICO.md`](docs/STACK-TECNOLOGICO.md): tecnologías, carpetas, endpoints
 - [`docs/CONTEXTO-NEGOCIO.md`](docs/CONTEXTO-NEGOCIO.md): problema, actores, requisitos de la entrega y rúbrica

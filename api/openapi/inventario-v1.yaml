@@ -1,0 +1,113 @@
+openapi: 3.1.0
+info:
+  title: Stockia — API de inventario y facturación
+  version: 1.0.0
+  summary: Contrato v1 de la API REST de Stockia (plantilla multiplataforma de inventario y facturación).
+  description: |
+    Contrato **contract-first** (ADR-0011, ADR-0022). Las convenciones vienen de la issue #26:
+
+    - Inglés, URL en kebab-case y JSON en camelCase. Glosario en `GLOSSARY.md`.
+    - Fechas RFC 3339, dinero `{amount, currency}` (ISO 4217), errores RFC 9457 con `code`, `rule` y `traceId`.
+    - Paginación por cursor en listas que crecen y por página en catálogos.
+    - `ETag`/`If-Match` en recursos editables e `Idempotency-Key` en operaciones de negocio.
+    - Cada operación declara `x-roles`, `x-apps`, `x-module` y `x-rules`. La matriz de autorización de las pruebas
+      se genera desde ellas (ADR-0019).
+    - La sede activa viaja en `X-Branch-Id` (RN-55).
+  license:
+    name: Propietario — Stockia
+  contact:
+    name: Stockia
+    url: https://github.com/stockia-co/inventario-multiplataforma
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local (docker-compose)
+  - url: http://localhost:4010
+    description: 'Mock (Prism): publica las rutas sin el prefijo /api/v1'
+
+security:
+  - keycloak: []
+
+tags:
+  - { name: Session, description: 'Sesión, módulos, licencia y configuración' }
+  - { name: Catalog, description: 'Productos, clientes, impuestos y tipos de documento' }
+  - { name: Sales, description: 'Facturas y anulaciones' }
+  - { name: Inventory, description: 'Entradas, stock, ajustes, kardex y alertas' }
+  - { name: Branches, description: 'Sedes y numeración' }
+  - { name: Users, description: 'Administración de usuarios' }
+  - { name: Imports, description: 'Importación CSV' }
+  - { name: Reports, description: 'Reportes e indicadores' }
+  - { name: Transfers, description: 'Traslados entre sedes' }
+
+paths:
+  # Sesión y configuración
+  /me: { $ref: 'paths/admin.yaml#/me' }
+  /modules: { $ref: 'paths/admin.yaml#/modules' }
+  /modules/{code}: { $ref: 'paths/admin.yaml#/module-by-code' }
+  /license: { $ref: 'paths/admin.yaml#/license' }
+  /settings/company: { $ref: 'paths/admin.yaml#/company-settings' }
+  /diagnostics: { $ref: 'paths/admin.yaml#/diagnostics' }
+  /audit-log: { $ref: 'paths/admin.yaml#/audit-log' }
+
+  # Catálogo
+  /products: { $ref: 'paths/catalog.yaml#/products' }
+  /products/{id}: { $ref: 'paths/catalog.yaml#/product-by-id' }
+  /customers: { $ref: 'paths/catalog.yaml#/customers' }
+  /customers/{id}: { $ref: 'paths/catalog.yaml#/customer-by-id' }
+  /taxes: { $ref: 'paths/catalog.yaml#/taxes' }
+  /taxes/{id}: { $ref: 'paths/catalog.yaml#/tax-by-id' }
+  /document-types: { $ref: 'paths/catalog.yaml#/document-types' }
+
+  # Ventas
+  /invoices: { $ref: 'paths/sales.yaml#/invoices' }
+  /invoices/{id}: { $ref: 'paths/sales.yaml#/invoice-by-id' }
+  /invoices/{id}/pdf: { $ref: 'paths/sales.yaml#/invoice-pdf' }
+  /invoices/{id}/voidance: { $ref: 'paths/sales.yaml#/invoice-voidance' }
+  /invoices/{id}/voidance-requests: { $ref: 'paths/sales.yaml#/invoice-voidance-requests' }
+  /voidance-requests: { $ref: 'paths/sales.yaml#/voidance-requests' }
+  /voidance-requests/{id}/approval: { $ref: 'paths/sales.yaml#/voidance-request-approval' }
+  /voidance-requests/{id}/rejection: { $ref: 'paths/sales.yaml#/voidance-request-rejection' }
+  /voidance-reasons: { $ref: 'paths/sales.yaml#/voidance-reasons' }
+
+  # Inventario
+  /goods-receipts: { $ref: 'paths/inventory.yaml#/goods-receipts' }
+  /goods-receipts/{id}: { $ref: 'paths/inventory.yaml#/goods-receipt-by-id' }
+  /stock: { $ref: 'paths/inventory.yaml#/stock' }
+  /stock-adjustments: { $ref: 'paths/inventory.yaml#/stock-adjustments' }
+  /products/{id}/stock-ledger: { $ref: 'paths/inventory.yaml#/stock-ledger' }
+  /stock-alerts: { $ref: 'paths/inventory.yaml#/stock-alerts' }
+
+  # Sedes
+  /branches: { $ref: 'paths/branches.yaml#/branches' }
+  /branches/{id}: { $ref: 'paths/branches.yaml#/branch-by-id' }
+  /branches/{id}/numbering-ranges: { $ref: 'paths/branches.yaml#/numbering-ranges' }
+
+  # Usuarios
+  /users: { $ref: 'paths/admin.yaml#/users' }
+  /users/{id}: { $ref: 'paths/admin.yaml#/user-by-id' }
+  /users/{id}/password-reset: { $ref: 'paths/admin.yaml#/user-password-reset' }
+
+  # Importación CSV
+  /imports/{type}/template: { $ref: 'paths/reports.yaml#/import-template' }
+  /imports/{type}: { $ref: 'paths/reports.yaml#/import-run' }
+
+  # Reportes e indicadores
+  /reports/sales: { $ref: 'paths/reports.yaml#/report-sales' }
+  /reports/inventory: { $ref: 'paths/reports.yaml#/report-inventory' }
+  /reports/stock-ledger: { $ref: 'paths/reports.yaml#/report-stock-ledger' }
+  /reports/voidances: { $ref: 'paths/reports.yaml#/report-voidances' }
+  /dashboard: { $ref: 'paths/reports.yaml#/dashboard' }
+
+  # Traslados
+  /transfers: { $ref: 'paths/inventory.yaml#/transfers' }
+  /transfers/{id}/receipt: { $ref: 'paths/inventory.yaml#/transfer-receipt' }
+
+  # Salud (Actuator, fuera de /api/v1)
+  /actuator/health: { $ref: 'paths/reports.yaml#/health' }
+
+components:
+  securitySchemes:
+    keycloak:
+      type: openIdConnect
+      description: Login en Keycloak con Authorization Code + PKCE (ADR-0003). El token trae el rol y la app (azp).
+      openIdConnectUrl: http://localhost:8081/realms/stockia/.well-known/openid-configuration
