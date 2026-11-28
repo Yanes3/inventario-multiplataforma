@@ -24,4 +24,5 @@ Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Part
 - `nuevo-proyecto` (global): usada para el arranque.
 - `aws-core:*` (global): para el despliegue en AWS.
 - `anthropic-skills:docx` (global): para generar el documento IEEE en Word.
+- `mattpocock-skills` (plugin de usuario): `/setup-matt-pocock-skills` (configura GitHub Issues como tracker), `/grill-me` (afinar decisiones), `/to-spec` (spec → issue), `/to-tickets` (spec → issues con dependencias), `/triage`. Se invocan solo escribiéndolas a mano.
 - Por crear: ninguna por ahora.
