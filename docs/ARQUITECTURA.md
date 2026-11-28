@@ -1,30 +1,32 @@
 # Arquitectura
 
-> Estado: **propuesta inicial**. Las decisiones marcadas con *(por decidir)* se cierran en los issues de la
-> fase 1 del repositorio y se registran como ADR en la sección [Decisiones](#decisiones-adr).
+> Estado: **en definición**. Las decisiones tomadas están en [`adr/`](adr/). Las pendientes son issues abiertas
+> con la etiqueta `tipo:decision` (milestone Fase 1).
 
 ## Visión general
 
-Es una arquitectura **cliente-servidor por capas**: una única **API REST** concentra la lógica de negocio y el acceso a
-datos, y los tres clientes (web, escritorio y móvil) solo la consumen por HTTP/JSON. Para documentarla se usa
-el **modelo C4** (contexto, contenedores y componentes).
+Es una arquitectura **cliente-servidor** cuya API es un **monolito modular por capas** con módulos activables según
+el plan del cliente. Los tres clientes (Kotlin Compose Multiplatform) se autentican con **Keycloak** y consumen la
+misma API por HTTP/JSON. Para documentarla se usa el **modelo C4** (contexto, contenedores y componentes).
 
 ```mermaid
 graph TD
-    subgraph Clientes
-        WEB[Sitio web<br/>navegador]
-        DESK[Escritorio Java<br/>.exe]
-        MOB[App móvil Kotlin<br/>.apk]
+    subgraph Clientes [Kotlin Compose Multiplatform + módulo shared]
+        WEB[Web · administración<br/>solo ADMIN]
+        DESK[Escritorio · punto de venta<br/>.exe / .dmg / .deb]
+        MOB[Móvil · bodega<br/>.apk]
     end
+
+    KC[Keycloak<br/>identidad OIDC<br/>AD / Entra ID / Google opcional]
 
     subgraph Servidor
-        API[API REST<br/>controladores → servicios → repositorios]
-        DB[(MySQL<br/>inventory_bd)]
+        API[API REST Spring Boot<br/>núcleo + módulos activables]
+        DB[(Base de datos)]
     end
 
-    WEB -- HTTPS / JSON + JWT --> API
-    DESK -- HTTPS / JSON + JWT --> API
-    MOB -- HTTPS / JSON + JWT --> API
+    WEB & DESK & MOB -- login OIDC + PKCE --> KC
+    WEB & DESK & MOB -- HTTPS / JSON + token --> API
+    API -- valida token: rol + app --> KC
     API -- SQL --> DB
 ```
 
@@ -95,8 +97,11 @@ pantallas Swing (para el cliente de escritorio) y la generación de reportes PDF
 
 | # | Decisión | Estado |
 |---|---|---|
-| 001 | Una API REST central compartida por los tres clientes | Propuesta |
-| 002 | Tecnología de la API *(por decidir: Spring Boot propuesto)* | Pendiente |
-| 003 | Tecnología de la web *(por decidir: React + Vite propuesto)* | Pendiente |
-| 004 | Autenticación con JWT | Propuesta |
-| 005 | Despliegue en AWS + alternativa local con Docker | Propuesta |
+| [0001](adr/0001-api-spring-boot-java25.md) | API central en Spring Boot 4.2 + Java 25 | Aceptada |
+| [0002](adr/0002-clientes-kotlin-compose-multiplatform.md) | Clientes en Kotlin + Compose Multiplatform | Aceptada |
+| [0003](adr/0003-keycloak-identidad.md) | Keycloak como proveedor de identidad | Aceptada |
+| [0004](adr/0004-enfoque-por-app-y-roles.md) | Un enfoque por app y seguridad por rol + app | Aceptada |
+| [0005](adr/0005-monolito-modular-modulos-activables.md) | Monolito modular con módulos activables | Aceptada |
+| [0006](adr/0006-planes-comerciales.md) | Planes comerciales que habilitan módulos | Aceptada |
+| [0007](adr/0007-plantilla-sin-datos-importacion-csv.md) | Plantilla sin datos con importación CSV | Aceptada |
+| — | Licencia, base de datos, IVA, anulación de facturas, modo sin conexión, despliegue AWS… | Pendientes (issues `tipo:decision`) |

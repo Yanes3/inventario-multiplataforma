@@ -5,3 +5,4 @@
 - 2026-11-27: se agrega al alcance el proceso de control de inventario (stock, entradas de mercancía, ajustes, descuento al facturar, kardex y alertas de stock mínimo): RN-24 a RN-35.
 - 2026-11-27: configuración de las skills de gestión (mattpocock-skills): GitHub Issues como gestor de tareas, etiquetas de triage y `docs/agents/`.
 - 2026-11-27: se eliminan del repo (incluido el historial) los datos de ejemplo del legado (datos personales y claves). El sistema pasa a ser una plantilla: instalación limpia, administrador inicial e importación CSV (RN-36 a RN-42).
+- 2026-11-27: sesión de decisiones (grilling) 1: 7 ADR en `docs/adr/` (Spring Boot 4.2 + Java 25, Kotlin Compose Multiplatform, Keycloak, enfoque por app y roles, monolito modular, planes comerciales, plantilla con CSV). Pendientes registrados como issues en GitHub.
