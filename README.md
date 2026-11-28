@@ -37,13 +37,8 @@ Tablero completo: [issues](https://github.com/stockia-co/inventario-multiplatafo
 | [0006](docs/adr/0006-planes-comerciales.md) | Planes comerciales que habilitan módulos | Aceptada |
 | [0007](docs/adr/0007-plantilla-sin-datos-importacion-csv.md) | El sistema es una plantilla sin datos, con importación CSV | Aceptada |
 
-**Pendientes (8):**
+**Pendientes (3):**
 
-- [#14](https://github.com/stockia-co/inventario-multiplataforma/issues/14) administración de usuarios (pantalla propia o consola de Keycloak)
-- [#15](https://github.com/stockia-co/inventario-multiplataforma/issues/15) reglas de multisede (sede del usuario, numeración)
-- [#16](https://github.com/stockia-co/inventario-multiplataforma/issues/16) anulación de facturas y devolución de stock
-- [#17](https://github.com/stockia-co/inventario-multiplataforma/issues/17) funcionamiento del móvil sin conexión
-- [#18](https://github.com/stockia-co/inventario-multiplataforma/issues/18) generación de reportes PDF
 - [#19](https://github.com/stockia-co/inventario-multiplataforma/issues/19) estrategia de pruebas, ramas y CI
 - [#20](https://github.com/stockia-co/inventario-multiplataforma/issues/20) despliegue en AWS y plan B local
 - [#23](https://github.com/stockia-co/inventario-multiplataforma/issues/23) observabilidad y soporte (salud, logs, métricas, diagnóstico)
