@@ -1,0 +1,68 @@
+# Verifica el contrato OpenAPI y las migraciones de base de datos en cada PR que los toque (ADR-0019, ADR-0022).
+name: contrato-y-esquema
+
+on:
+  pull_request:
+    paths:
+      - 'api/openapi/**'
+      - 'database/migrations/**'
+      - 'redocly.yaml'
+      - '.redocly.lint-ignore.yaml'
+      - '.github/workflows/contrato-y-esquema.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'api/openapi/**'
+      - 'database/migrations/**'
+
+permissions:
+  contents: read
+
+jobs:
+  contrato-openapi:
+    name: Contrato OpenAPI (lint + bundle)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+      - name: Lint del contrato (convenciones de la #26)
+        run: npx --yes @redocly/cli@2 lint
+      - name: Unir el contrato en un solo archivo
+        run: npx --yes @redocly/cli@2 bundle inventario@v1 --output api/openapi/build/inventario-v1.bundled.yaml
+      - name: Publicar el contrato unido como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: inventario-v1-bundled
+          path: api/openapi/build/inventario-v1.bundled.yaml
+
+  migraciones:
+    name: Migraciones en PostgreSQL 18
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: inventario
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d inventario"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: ci
+      PGDATABASE: inventario
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar migraciones en orden
+        run: |
+          for f in $(ls database/migrations/V*__*.sql | sort -V); do
+            echo "::group::$f"
+            psql -v ON_ERROR_STOP=1 -q -f "$f"
+            echo "::endgroup::"
+          done
+      - name: Verificar reglas protegidas por la base de datos
+        run: psql -v ON_ERROR_STOP=1 -q -f database/tests/verify_constraints.sql
