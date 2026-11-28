@@ -1,5 +1,8 @@
 # Lógica de negocio del sistema legado (InventoryApp)
 
+> ⚠️ **Documento congelado (2026-11-28).** Es el análisis histórico del sistema legado. Las reglas vigentes, con su estado
+> (vigente, ajustada o reemplazada), están en [`REGLAS-NEGOCIO.md`](REGLAS-NEGOCIO.md), que es el documento normativo.
+
 Extraída del código fuente de `InventoryApp` (Java 8 + Swing + MySQL). Sirve de base para diseñar la API y los
 tres clientes.
 

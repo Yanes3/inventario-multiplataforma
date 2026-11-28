@@ -1,9 +1,9 @@
 # Inventario Multiplataforma
 
-Sistema de inventario y facturación (web + escritorio Java `.exe` + móvil Kotlin `.apk`) sobre una API REST común.
+Sistema de inventario y facturación **Stockia** (web + escritorio + móvil, en Kotlin Compose Multiplatform) sobre una API REST común (Spring Boot 4.2 + Java 25, PostgreSQL 18, Keycloak).
 Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Parte del sistema legado `InventoryApp` (Java Swing + MySQL).
 
-**Repo:** `~/Projects/inventario-multiplataforma` · GitHub `stockia-co/inventario-multiplataforma` · **Estado:** planeación (fase 1: definición de la API)
+**Repo:** `~/Projects/inventario-multiplataforma` · GitHub `stockia-co/inventario-multiplataforma` · **Estado:** fase 1 — decisiones cerradas (ADR 0001-0021); falta el contrato OpenAPI · **Entrega:** 11/01/2027 (todo subido el 09/01)
 
 ## Documentación
 
@@ -11,7 +11,9 @@ Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Part
 - [`docs/STACK-TECNOLOGICO.md`](docs/STACK-TECNOLOGICO.md): tecnologías, carpetas, endpoints
 - [`docs/CONTEXTO-NEGOCIO.md`](docs/CONTEXTO-NEGOCIO.md): problema, actores, requisitos de la entrega y rúbrica
 - [`docs/HISTORIAL-CAMBIOS.md`](docs/HISTORIAL-CAMBIOS.md): changelog
-- [`docs/LOGICA-NEGOCIO-LEGADO.md`](docs/LOGICA-NEGOCIO-LEGADO.md): reglas de negocio (legado RN-01..23, inventario RN-24..35, plantilla e importación CSV RN-36..42), defectos y mapeo a la API
+- [`docs/REGLAS-NEGOCIO.md`](docs/REGLAS-NEGOCIO.md): **documento normativo** de reglas de negocio (estado de RN-01..42 y reglas nuevas RN-43..70). Las pruebas citan estos IDs. Protegido por CODEOWNERS
+- [`docs/TRABAJO-FUTURO.md`](docs/TRABAJO-FUTURO.md): trabajo futuro y lecciones aprendidas (capítulo 3 del documento IEEE)
+- [`docs/LOGICA-NEGOCIO-LEGADO.md`](docs/LOGICA-NEGOCIO-LEGADO.md): análisis histórico del legado (congelado): reglas originales, defectos D-01..15
 - [`docs/legacy/inventory_bd_original.sql`](docs/legacy/inventory_bd_original.sql): esquema original (solo estructura, sin datos)
 
 ## Reglas del proyecto
@@ -19,6 +21,8 @@ Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Part
 - Las tareas viven en **GitHub Issues** (milestones = fases). Cada cambio va por rama + PR que referencia el issue.
 - El trabajo colaborativo vale 40% de la nota: los commits deben repartirse entre los integrantes. No hay que concentrarlos en una sola cuenta.
 - El documento final sigue la norma IEEE (guía CUN). Las citas de la justificación deben venir de las bases de datos de la biblioteca de la universidad.
+- Cada decisión se documenta en su issue con su **porqué** y sus **fuentes**, y después en un ADR. Las issues decididas se titulan "Decisión: ...".
+- Integración de PR: *merge commit* o *rebase*, **nunca squash** (borra la autoría de cada integrante).
 
 ## Skills relevantes
 

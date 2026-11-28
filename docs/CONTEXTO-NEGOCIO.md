@@ -9,8 +9,8 @@ comparten la misma lógica de negocio:
 | Entorno | Entregable |
 |---|---|
 | Sitio web | Interfaz web funcional, publicada |
-| Software de escritorio | Ejecutable `.exe` (Java) |
-| Aplicación móvil | Instalador `.apk` (Kotlin) |
+| Software de escritorio | Ejecutable `.exe`, `.jar` o equivalente multiplataforma |
+| Aplicación móvil | Instalador `.apk` o equivalente |
 
 ## Problema que resuelve
 
@@ -38,9 +38,10 @@ desplegar y llenar con su propia información:
 |---|---|
 | Administrador | Gestiona usuarios, productos, clientes; consulta reportes |
 | Vendedor / cajero | Crea facturas, consulta productos y clientes |
-| Bodeguero | Consulta y ajusta existencias (principalmente desde móvil) |
+| Bodeguero | Consulta existencias y registra entradas desde el móvil (en el sistema es un EMPLEADO; los ajustes los hace el ADMIN) |
 
-En el sistema legado, los perfiles se distinguen por `usuarios.idPerfil`.
+En el sistema nuevo hay dos roles, **ADMIN** y **EMPLEADO**, y la autorización combina el rol con la app (ADR-0004).
+En el sistema legado los perfiles se distinguían por `usuarios.idPerfil`.
 
 ## Stakeholders
 
@@ -60,5 +61,7 @@ En el sistema legado, los perfiles se distinguen por `usuarios.idPerfil`.
   y un README con instrucciones de instalación y ejecución.
 - **Sin el producto en el repo y enlazado en el Cap. 2, la nota es 0.0.**
 - Rúbrica: 40% trabajo colaborativo (historial del repo + video). El resto, 10% por criterio.
-- Plus que se propone el equipo: dejar el sistema **desplegado y funcional en AWS** (aprovechando un bootcamp de AWS).
-- Fecha de entrega: _pendiente de confirmar_.
+- Plus que se propone el equipo: dejar el sistema **desplegado y funcional en AWS** con una cuenta propia en el plan gratuito
+  (ADR-0021). Lo que exige el ACA es que la web esté **publicada**. Un bootcamp externo de AWS sirve solo como apoyo de aprendizaje.
+- **Fecha de entrega: lunes 11/01/2027.** Fecha límite interna: **todo subido el sábado 09/01/2027**; el 10/01 es margen.
+- El sistema debe quedar publicado al menos hasta el 11/03/2027.
