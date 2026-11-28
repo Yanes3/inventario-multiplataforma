@@ -15,10 +15,10 @@ del cliente. Proyecto ACA de Arquitectura de Software (CUN, Ingeniería de Siste
 <!-- AUTO:estado:inicio -->
 | Fase | Avance | Abiertas | Cerradas |
 |---|---|---|---|
-| [Fase 1 - Definición de API y arquitectura](https://github.com/stockia-co/inventario-multiplataforma/milestone/1) | ████░░░░░░ 36% | 14 | 8 |
+| [Fase 1 - Definición de API y arquitectura](https://github.com/stockia-co/inventario-multiplataforma/milestone/1) | ████░░░░░░ 35% | 15 | 8 |
 | [Fase 2 - Base de datos y API REST](https://github.com/stockia-co/inventario-multiplataforma/milestone/2) | sin tareas aún | 0 | 0 |
 | [Fase 3 - Clientes web, escritorio y móvil](https://github.com/stockia-co/inventario-multiplataforma/milestone/3) | sin tareas aún | 0 | 0 |
-| [Fase 4 - Despliegue AWS y entregables](https://github.com/stockia-co/inventario-multiplataforma/milestone/4) | ░░░░░░░░░░ 0% | 1 | 0 |
+| [Fase 4 - Despliegue AWS y entregables](https://github.com/stockia-co/inventario-multiplataforma/milestone/4) | sin tareas aún | 0 | 0 |
 | [Fase 5 - Documento IEEE y sustentación](https://github.com/stockia-co/inventario-multiplataforma/milestone/5) | sin tareas aún | 0 | 0 |
 
 Tablero completo: [issues](https://github.com/stockia-co/inventario-multiplataforma/issues) · [milestones](https://github.com/stockia-co/inventario-multiplataforma/milestones)
