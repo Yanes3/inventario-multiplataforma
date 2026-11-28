@@ -38,6 +38,8 @@ Se definen formalmente (OpenAPI) en la fase 1.
 | Auth | `POST /api/auth/login`, `PUT /api/auth/clave` |
 | Usuarios | `GET/POST /api/usuarios`, `GET/PUT/DELETE /api/usuarios/{id}` |
 | Clientes | `GET/POST /api/clientes`, `GET/PUT/DELETE /api/clientes/{id}` |
-| Productos | `GET/POST /api/productos`, `GET/PUT/DELETE /api/productos/{id}`, `PATCH /api/productos/{id}/stock` |
-| Facturas | `GET/POST /api/facturas`, `GET /api/facturas/{id}`, `GET /api/facturas/{id}/pdf` |
+| Productos | `GET/POST /api/productos`, `GET/PUT/DELETE /api/productos/{id}` (DELETE inactiva) |
+| Facturas | `GET/POST /api/facturas` (valida y descuenta stock), `GET /api/facturas/{id}`, `GET /api/facturas/{id}/pdf` |
+| Inventario | `GET/POST /api/inventario/entradas`, `POST /api/inventario/ajustes`, `GET /api/inventario/alertas`, `GET /api/productos/{id}/kardex` |
+| Catálogos | `GET /api/catalogos/{tipos-id,ciudades,iva,perfiles}` |
 | Reportes | `GET /api/reportes/facturas?desde=&hasta=` |

@@ -106,7 +106,86 @@ tres clientes.
 | D-14 | "Cancelar" en cambio de clave cierra toda la aplicación (`System.exit`) | Mala experiencia | Solo cerrar el diálogo |
 | D-15 | Al buscar desde la factura aparece un mensaje de depuración con el ID elegido | Ruido | Quitarlo |
 
-## 5. Mapeo hacia la nueva API (borrador)
+## 5. Nuevo proceso: control de inventario
+
+El legado **no maneja cantidades**: no tiene columna de stock, entradas de mercancía ni movimientos, y al facturar no
+descuenta nada (ver D-06). Este proceso es la funcionalidad nueva que convierte el sistema en un inventario real.
+Cierra el ciclo **entra mercancía → se vende → baja el stock → se consulta**.
+
+```mermaid
+graph LR
+    E[Entrada de mercancía] -->|+ stock| P[(Stock del producto)]
+    A[Ajuste<br/>pérdida, daño, conteo] -->|± stock| P
+    F[Factura de venta] -->|− stock| P
+    P --> K[Kardex<br/>historial de movimientos]
+    P --> AL[Alertas de<br/>stock mínimo]
+```
+
+### 5.1 Reglas
+
+- **RN-24 (stock):** Cada producto tiene `stock` (entero ≥ 0) y `stockMinimo` (entero ≥ 0). Un producto nuevo empieza
+  con stock 0. El stock **no se edita directamente** en el formulario del producto: solo cambia por movimientos.
+- **RN-25 (entrada de mercancía):** Registra la llegada de mercancía. Tiene un encabezado (fecha, usuario, proveedor
+  y número de documento de soporte opcionales, observación) y una o más líneas (producto y cantidad entera > 0).
+  Suma la cantidad al stock de cada producto. La pueden hacer el Administrador y el Empleado.
+- **RN-26 (ajuste de inventario):** Corrige el stock por diferencias físicas. Tiene producto, cantidad (positiva o
+  negativa) y motivo obligatorio: `PERDIDA`, `DANO`, `CONTEO` u `OTRO`, más una observación. **Solo el Administrador**
+  puede hacerlo.
+- **RN-27 (el stock nunca es negativo):** Ningún ajuste o venta puede dejar el stock por debajo de 0.
+- **RN-28 (la venta descuenta stock):** Al grabar una factura (RN-20) se valida que haya stock suficiente para cada
+  producto, sumando las líneas repetidas del mismo producto. Si falta stock de alguno, **se rechaza toda la factura**
+  y se indica qué productos y cuánto hay disponible. Si todo está bien, se descuenta en la **misma transacción** que
+  graba la factura (corrige D-07 y D-08).
+- **RN-29 (stock visible al vender):** Al agregar una línea a la factura se muestra el stock disponible del producto.
+- **RN-30 (movimientos):** Cada entrada, ajuste o venta genera un movimiento por producto con: tipo (`ENTRADA`,
+  `AJUSTE`, `SALIDA`), cantidad con signo, stock resultante, fecha, usuario y referencia (número de entrada o de
+  factura, o motivo del ajuste).
+- **RN-31 (los movimientos no se modifican):** Los movimientos no se editan ni se borran. Un error se corrige con un
+  nuevo ajuste, así se conserva la trazabilidad.
+- **RN-32 (alerta de stock mínimo):** Los productos con `stock ≤ stockMinimo` aparecen en un listado de alertas,
+  ordenado por el faltante.
+- **RN-33 (kardex):** Para cada producto se puede consultar el historial de movimientos, con filtro por rango de
+  fechas, mostrando la cantidad y el saldo después de cada movimiento.
+- **RN-34 (no se borra lo que tiene historia):** Un producto con movimientos o facturas no se borra físicamente.
+  Se **inactiva**: deja de aparecer para vender y para registrar entradas, pero conserva su historial
+  (corrige D-09). Lo mismo aplica a los clientes con facturas.
+- **RN-35 (inventario inicial):** Para cargar las existencias iniciales se usa una entrada de mercancía o un ajuste con
+  motivo `CONTEO`.
+
+### 5.2 Permisos actualizados
+
+| Opción | Administrador | Empleado |
+|---|---|---|
+| Registrar entrada de mercancía | ✅ | ✅ |
+| Registrar ajuste de inventario | ✅ | ❌ |
+| Consultar stock, kardex y alertas | ✅ | ✅ |
+| Definir stock mínimo (en el producto) | ✅ | ✅ |
+
+### 5.3 Modelo de datos nuevo
+
+```mermaid
+erDiagram
+    PRODUCTOS { varchar idProducto PK  int stock  int stockMinimo  bool activo }
+    ENTRADA { int idEntrada PK  date fecha  varchar idUsuario FK  varchar proveedor  varchar documento  text observacion }
+    MOVIMIENTO { int idMovimiento PK  varchar idProducto FK  varchar tipo  int cantidad  int stockResultante  datetime fecha  varchar idUsuario FK  int idEntrada FK  int idFactura FK  varchar motivo  text observacion }
+
+    ENTRADA ||--|{ MOVIMIENTO : genera
+    PRODUCTOS ||--o{ MOVIMIENTO : registra
+```
+
+Las ventas generan movimientos `SALIDA` con `idFactura`. Los ajustes generan movimientos `AJUSTE` con `motivo`.
+
+### 5.4 Uso por entorno (propuesto)
+
+| Entorno | Enfoque |
+|---|---|
+| Escritorio (.exe) | Punto de venta: facturación con validación de stock, clientes, productos, reportes PDF |
+| Web | Administración: usuarios, catálogos, ajustes, kardex, reportes |
+| Móvil (.apk) | Bodega: consultar stock, registrar entradas, ver alertas de stock mínimo |
+
+Los tres consumen la misma API. Las reglas viven en el servidor, no en los clientes.
+
+## 6. Mapeo hacia la nueva API (borrador)
 
 | Regla | Endpoint propuesto |
 |---|---|
@@ -118,3 +197,7 @@ tres clientes.
 | RN-16…21 + D-05/06/07/08 | `POST /api/facturas` (transacción: valida stock, calcula IVA y totales, descuenta stock) |
 | RN-22/23 | `GET /api/reportes/facturas?tipo=&desde=&hasta=&cliente=` (JSON) y `/pdf` |
 | D-10 | `GET /api/catalogos/{tipos-id,ciudades,iva,perfiles}` |
+| RN-25 | `POST /api/inventario/entradas`, `GET /api/inventario/entradas` |
+| RN-26 | `POST /api/inventario/ajustes` (solo ADMIN) |
+| RN-32 | `GET /api/inventario/alertas` |
+| RN-33 | `GET /api/productos/{id}/kardex?desde=&hasta=` |

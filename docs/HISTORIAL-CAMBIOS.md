@@ -2,3 +2,4 @@
 
 - 2026-11-27: creación del proyecto, documentación inicial, repositorio en GitHub y backlog inicial de issues. Se toma como referencia el sistema legado `InventoryApp` (Java Swing + MySQL).
 - 2026-11-27: extracción de la lógica de negocio del legado (`docs/LOGICA-NEGOCIO-LEGADO.md`): 23 reglas, 15 defectos y mapeo a endpoints.
+- 2026-11-27: se agrega al alcance el proceso de control de inventario (stock, entradas de mercancía, ajustes, descuento al facturar, kardex y alertas de stock mínimo): RN-24 a RN-35.
