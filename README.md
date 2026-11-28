@@ -15,7 +15,7 @@ del cliente. Proyecto ACA de Arquitectura de Software (CUN, Ingeniería de Siste
 <!-- AUTO:estado:inicio -->
 | Fase | Avance | Abiertas | Cerradas |
 |---|---|---|---|
-| [Fase 1 - Definición de API y arquitectura](https://github.com/stockia-co/inventario-multiplataforma/milestone/1) | █████░░░░░ 46% | 13 | 11 |
+| [Fase 1 - Definición de API y arquitectura](https://github.com/stockia-co/inventario-multiplataforma/milestone/1) | ███████░░░ 71% | 7 | 17 |
 | [Fase 2 - Base de datos y API REST](https://github.com/stockia-co/inventario-multiplataforma/milestone/2) | sin tareas aún | 0 | 0 |
 | [Fase 3 - Clientes web, escritorio y móvil](https://github.com/stockia-co/inventario-multiplataforma/milestone/3) | sin tareas aún | 0 | 0 |
 | [Fase 4 - Despliegue AWS y entregables](https://github.com/stockia-co/inventario-multiplataforma/milestone/4) | sin tareas aún | 0 | 0 |
