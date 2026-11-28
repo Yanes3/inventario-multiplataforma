@@ -1,0 +1,29 @@
+# Java / Gradle / Maven
+target/
+build/
+.gradle/
+*.class
+out/
+
+# Node
+node_modules/
+dist/
+
+# Android
+local.properties
+*.keystore
+.cxx/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+nbproject/private/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secretos
+.env
+*.env.local

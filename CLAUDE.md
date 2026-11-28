@@ -1,0 +1,27 @@
+# Inventario Multiplataforma
+
+Sistema de inventario y facturación (web + escritorio Java `.exe` + móvil Kotlin `.apk`) sobre una API REST común.
+Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Parte del sistema legado `InventoryApp` (Java Swing + MySQL).
+
+**Repo:** `~/Projects/inventario-multiplataforma` · GitHub `Yanes3/inventario-multiplataforma` · **Estado:** planeación (fase 1: definición de la API)
+
+## Documentación
+
+- [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): C4, capas, flujos, modelo de datos, problemas del legado, ADR
+- [`docs/STACK-TECNOLOGICO.md`](docs/STACK-TECNOLOGICO.md): tecnologías, carpetas, endpoints
+- [`docs/CONTEXTO-NEGOCIO.md`](docs/CONTEXTO-NEGOCIO.md): problema, actores, requisitos de la entrega y rúbrica
+- [`docs/HISTORIAL-CAMBIOS.md`](docs/HISTORIAL-CAMBIOS.md): changelog
+- [`docs/legacy/inventory_bd_original.sql`](docs/legacy/inventory_bd_original.sql): esquema original
+
+## Reglas del proyecto
+
+- Las tareas viven en **GitHub Issues** (milestones = fases). Cada cambio va por rama + PR que referencia el issue.
+- El trabajo colaborativo vale 40% de la nota: los commits deben repartirse entre los integrantes. No hay que concentrarlos en una sola cuenta.
+- El documento final sigue la norma IEEE (guía CUN). Las citas de la justificación deben venir de las bases de datos de la biblioteca de la universidad.
+
+## Skills relevantes
+
+- `nuevo-proyecto` (global): usada para el arranque.
+- `aws-core:*` (global): para el despliegue en AWS.
+- `anthropic-skills:docx` (global): para generar el documento IEEE en Word.
+- Por crear: ninguna por ahora.
