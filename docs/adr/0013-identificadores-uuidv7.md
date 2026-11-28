@@ -9,7 +9,7 @@ El legado usa el código de texto como llave primaria, así que cambiarlo rompe 
 ## Decisión
 - **ID interno de todas las entidades:** **UUIDv7**, generado con `uuidv7()` de PostgreSQL 18. No se muestra ni se edita.
 - **Producto:** **SKU** único por empresa y editable (es la llave de la importación CSV) y **código de barras** EAN/UPC opcional y único.
-- **Cliente:** **tipo y número de documento**, únicos en conjunto. Para el NIT se valida el **dígito de verificación**.
+- **Cliente:** **tipo y número de documento**, únicos en conjunto. Los tipos de documento son un catálogo configurable y su validación es una **estrategia por país**. En Colombia, para el NIT se valida el **dígito de verificación**. *Ajustado el 2026-11-28 por la #26.*
 - Un cliente **"Consumidor final"** predefinido.
 
 ## Alternativas consideradas

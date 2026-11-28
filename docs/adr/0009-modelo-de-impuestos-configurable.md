@@ -12,7 +12,7 @@ El legado usa tasas de IVA de 0, 10 y 16%, que no existen en Colombia, y además
 - Un producto puede tener **varios impuestos**.
 - Un ajuste de empresa **"Responsable de IVA" (sí/no)**. Si está en "no", no se aplica IVA.
 - **El precio se guarda sin IVA.** La pantalla de producto **muestra siempre el valor sin impuestos y con impuestos**, y el usuario puede escribir cualquiera de los dos.
-- **Redondeo** a pesos por línea. La factura muestra subtotal, impuestos y total por línea, y el desglose por impuesto en el total general.
+- **Redondeo** por línea según los decimales de la moneda configurada (para COP, 0). *Ajustado el 2026-11-28 por la #26: antes decía "a pesos".* La factura muestra subtotal, impuestos y total por línea, y el desglose por impuesto en el total general.
 
 ## Alternativas consideradas
 - **Tarifas fijas en el código:** cada cambio de ley obligaría a sacar una versión nueva.

@@ -68,8 +68,8 @@ El texto completo está en `LOGICA-NEGOCIO-LEGADO.md`. Esta tabla indica su esta
 - **RN-47 (responsable de IVA):** si la empresa no es responsable de IVA, no se aplica IVA en ninguna venta.
 - **RN-48 (precio sin IVA):** el precio se guarda sin impuestos. La pantalla de producto muestra el precio sin impuestos
   y con impuestos, y permite escribir cualquiera de los dos.
-- **RN-49 (cálculo de la factura):** por cada línea se calcula el subtotal, cada impuesto y el total, redondeando a
-  pesos por línea. La factura muestra el desglose por impuesto y el total general.
+- **RN-49 (cálculo de la factura):** por cada línea se calcula el subtotal, cada impuesto y el total, redondeando por
+  línea según los decimales de la moneda configurada (COP: 0). La factura muestra el desglose por impuesto y el total general.
 
 ### 2.3 Comprobante de venta (ADR-0010, #10)
 - **RN-50 (comprobante interno):** el documento de venta lleva la leyenda "Comprobante de venta – no es factura
@@ -78,8 +78,8 @@ El texto completo está en `LOGICA-NEGOCIO-LEGADO.md`. Esta tabla indica su esta
 ### 2.4 Identificadores (ADR-0013, #13)
 - **RN-51 (códigos de producto):** el SKU es obligatorio, único por empresa y editable. El código de barras es opcional
   y, si se registra, único por empresa.
-- **RN-52 (identificación del cliente):** la combinación de tipo y número de documento es única. Para el NIT se valida el
-  dígito de verificación.
+- **RN-52 (identificación del cliente):** la combinación de tipo y número de documento es única. Cada tipo de documento
+  aplica la validación de su país; en Colombia, el NIT valida el dígito de verificación.
 - **RN-53 (consumidor final):** existe un cliente predefinido "Consumidor final" para las ventas sin registro del
   comprador. No se puede borrar ni inactivar.
 
