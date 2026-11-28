@@ -1,0 +1,7 @@
+# Responsables que deben aprobar los cambios en estos archivos (ADR-0019).
+# Cualquiera puede proponer cambios por PR; solo los responsables aprueban.
+# Cuando se registre el equipo (#21) se agrega un segundo responsable.
+
+/docs/REGLAS-NEGOCIO.md   @Yanes3
+/docs/adr/                @Yanes3
+/.github/CODEOWNERS       @Yanes3
