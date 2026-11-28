@@ -27,3 +27,17 @@ Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Part
 - `anthropic-skills:docx` (global): para generar el documento IEEE en Word.
 - `mattpocock-skills` (plugin de usuario): `/setup-matt-pocock-skills` (configura GitHub Issues como tracker), `/grill-me` (afinar decisiones), `/to-spec` (spec → issue), `/to-tickets` (spec → issues con dependencias), `/triage`. Se invocan solo escribiéndolas a mano.
 - Por crear: ninguna por ahora.
+
+## Agent skills
+
+### Issue tracker
+
+Las tareas viven en GitHub Issues de `Yanes3/inventario-multiplataforma` (CLI `gh`), agrupadas por milestones (Fase 1 a 5). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Etiquetas por defecto: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` en la raíz. See `docs/agents/domain.md`.
