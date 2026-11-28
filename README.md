@@ -95,7 +95,7 @@ inventario-multiplataforma/
 <!-- AUTO:equipo:inicio -->
 | Integrante | Commits | Participación |
 |---|---|---|
-| [@Yanes3](https://github.com/Yanes3) | 8 | ██████████ 100% |
+| [@Yanes3](https://github.com/Yanes3) | 11 | ██████████ 100% |
 
 > El trabajo colaborativo vale el 40% de la nota: los aportes deben estar repartidos entre todos los integrantes.
 <!-- AUTO:equipo:fin -->
