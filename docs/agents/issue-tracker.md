@@ -51,7 +51,7 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 
 ## Convenciones propias de este proyecto
 
-- **Repo:** `Yanes3/inventario-multiplataforma`.
+- **Repo:** `stockia-co/inventario-multiplataforma`.
 - **Etiquetas por issue:** una `area:*` (`api`, `web`, `desktop`, `mobile`, `db`, `infra`, `docs`), una `tipo:*` (`decision`, `feature`, `tarea`) y una etiqueta de triage (ver `triage-labels.md`).
 - **Milestone:** toda issue se asigna al milestone de su fase: `Fase 1 - Definición de API y arquitectura`, `Fase 2 - Base de datos y API REST`, `Fase 3 - Clientes web, escritorio y móvil`, `Fase 4 - Despliegue AWS y entregables`, `Fase 5 - Documento IEEE y sustentación`. Usa `gh issue create --milestone "<título>"`.
 - **Trabajo colaborativo (40% de la rúbrica):** lo que deba implementar un integrante va con `ready-for-human` y se asigna a su cuenta de GitHub, para que el commit quede a su nombre. `ready-for-agent` se reserva para tareas que Claude puede hacer de forma autónoma.

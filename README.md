@@ -15,13 +15,13 @@ del cliente. Proyecto ACA de Arquitectura de Software (CUN, Ingeniería de Siste
 <!-- AUTO:estado:inicio -->
 | Fase | Avance | Abiertas | Cerradas |
 |---|---|---|---|
-| [Fase 1 - Definición de API y arquitectura](https://github.com/Yanes3/inventario-multiplataforma/milestone/1) | ███░░░░░░░ 32% | 15 | 7 |
-| [Fase 2 - Base de datos y API REST](https://github.com/Yanes3/inventario-multiplataforma/milestone/2) | sin tareas aún | 0 | 0 |
-| [Fase 3 - Clientes web, escritorio y móvil](https://github.com/Yanes3/inventario-multiplataforma/milestone/3) | sin tareas aún | 0 | 0 |
-| [Fase 4 - Despliegue AWS y entregables](https://github.com/Yanes3/inventario-multiplataforma/milestone/4) | ░░░░░░░░░░ 0% | 1 | 0 |
-| [Fase 5 - Documento IEEE y sustentación](https://github.com/Yanes3/inventario-multiplataforma/milestone/5) | sin tareas aún | 0 | 0 |
+| [Fase 1 - Definición de API y arquitectura](https://github.com/stockia-co/inventario-multiplataforma/milestone/1) | ███░░░░░░░ 32% | 15 | 7 |
+| [Fase 2 - Base de datos y API REST](https://github.com/stockia-co/inventario-multiplataforma/milestone/2) | sin tareas aún | 0 | 0 |
+| [Fase 3 - Clientes web, escritorio y móvil](https://github.com/stockia-co/inventario-multiplataforma/milestone/3) | sin tareas aún | 0 | 0 |
+| [Fase 4 - Despliegue AWS y entregables](https://github.com/stockia-co/inventario-multiplataforma/milestone/4) | ░░░░░░░░░░ 0% | 1 | 0 |
+| [Fase 5 - Documento IEEE y sustentación](https://github.com/stockia-co/inventario-multiplataforma/milestone/5) | sin tareas aún | 0 | 0 |
 
-Tablero completo: [issues](https://github.com/Yanes3/inventario-multiplataforma/issues) · [milestones](https://github.com/Yanes3/inventario-multiplataforma/milestones)
+Tablero completo: [issues](https://github.com/stockia-co/inventario-multiplataforma/issues) · [milestones](https://github.com/stockia-co/inventario-multiplataforma/milestones)
 <!-- AUTO:estado:fin -->
 
 ## Decisiones de arquitectura
@@ -39,19 +39,19 @@ Tablero completo: [issues](https://github.com/Yanes3/inventario-multiplataforma/
 
 **Pendientes (13):**
 
-- [#9](https://github.com/Yanes3/inventario-multiplataforma/issues/9) mecanismo de licencia del plan
-- [#10](https://github.com/Yanes3/inventario-multiplataforma/issues/10) IVA (tasas colombianas, precio sin IVA)
-- [#11](https://github.com/Yanes3/inventario-multiplataforma/issues/11) organización en un solo repositorio
-- [#12](https://github.com/Yanes3/inventario-multiplataforma/issues/12) base de datos MySQL o PostgreSQL
-- [#13](https://github.com/Yanes3/inventario-multiplataforma/issues/13) identificadores de producto y cliente
-- [#14](https://github.com/Yanes3/inventario-multiplataforma/issues/14) administración de usuarios (pantalla propia o consola de Keycloak)
-- [#15](https://github.com/Yanes3/inventario-multiplataforma/issues/15) reglas de multisede (sede del usuario, numeración)
-- [#16](https://github.com/Yanes3/inventario-multiplataforma/issues/16) anulación de facturas y devolución de stock
-- [#17](https://github.com/Yanes3/inventario-multiplataforma/issues/17) funcionamiento del móvil sin conexión
-- [#18](https://github.com/Yanes3/inventario-multiplataforma/issues/18) generación de reportes PDF
-- [#19](https://github.com/Yanes3/inventario-multiplataforma/issues/19) estrategia de pruebas, ramas y CI
-- [#20](https://github.com/Yanes3/inventario-multiplataforma/issues/20) despliegue en AWS y plan B local
-- [#23](https://github.com/Yanes3/inventario-multiplataforma/issues/23) observabilidad y soporte (salud, logs, métricas, diagnóstico)
+- [#9](https://github.com/stockia-co/inventario-multiplataforma/issues/9) mecanismo de licencia del plan
+- [#10](https://github.com/stockia-co/inventario-multiplataforma/issues/10) IVA (tasas colombianas, precio sin IVA)
+- [#11](https://github.com/stockia-co/inventario-multiplataforma/issues/11) organización en un solo repositorio
+- [#12](https://github.com/stockia-co/inventario-multiplataforma/issues/12) base de datos MySQL o PostgreSQL
+- [#13](https://github.com/stockia-co/inventario-multiplataforma/issues/13) identificadores de producto y cliente
+- [#14](https://github.com/stockia-co/inventario-multiplataforma/issues/14) administración de usuarios (pantalla propia o consola de Keycloak)
+- [#15](https://github.com/stockia-co/inventario-multiplataforma/issues/15) reglas de multisede (sede del usuario, numeración)
+- [#16](https://github.com/stockia-co/inventario-multiplataforma/issues/16) anulación de facturas y devolución de stock
+- [#17](https://github.com/stockia-co/inventario-multiplataforma/issues/17) funcionamiento del móvil sin conexión
+- [#18](https://github.com/stockia-co/inventario-multiplataforma/issues/18) generación de reportes PDF
+- [#19](https://github.com/stockia-co/inventario-multiplataforma/issues/19) estrategia de pruebas, ramas y CI
+- [#20](https://github.com/stockia-co/inventario-multiplataforma/issues/20) despliegue en AWS y plan B local
+- [#23](https://github.com/stockia-co/inventario-multiplataforma/issues/23) observabilidad y soporte (salud, logs, métricas, diagnóstico)
 <!-- AUTO:decisiones:fin -->
 
 ## Stack tecnológico

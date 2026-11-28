@@ -3,7 +3,7 @@
 Sistema de inventario y facturación (web + escritorio Java `.exe` + móvil Kotlin `.apk`) sobre una API REST común.
 Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Parte del sistema legado `InventoryApp` (Java Swing + MySQL).
 
-**Repo:** `~/Projects/inventario-multiplataforma` · GitHub `Yanes3/inventario-multiplataforma` · **Estado:** planeación (fase 1: definición de la API)
+**Repo:** `~/Projects/inventario-multiplataforma` · GitHub `stockia-co/inventario-multiplataforma` · **Estado:** planeación (fase 1: definición de la API)
 
 ## Documentación
 
@@ -32,7 +32,7 @@ Es el proyecto ACA de Arquitectura de Software de la CUN, trabajo en grupo. Part
 
 ### Issue tracker
 
-Las tareas viven en GitHub Issues de `Yanes3/inventario-multiplataforma` (CLI `gh`), agrupadas por milestones (Fase 1 a 5). See `docs/agents/issue-tracker.md`.
+Las tareas viven en GitHub Issues de `stockia-co/inventario-multiplataforma` (CLI `gh`), agrupadas por milestones (Fase 1 a 5). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

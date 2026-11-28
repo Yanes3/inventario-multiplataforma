@@ -27,7 +27,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 README = RAIZ / "README.md"
 DOCS = RAIZ / "docs"
-REPO = os.environ.get("GITHUB_REPOSITORY", "Yanes3/inventario-multiplataforma")
+REPO = os.environ.get("GITHUB_REPOSITORY", "stockia-co/inventario-multiplataforma")
 API = "https://api.github.com"
 
 
