@@ -1,0 +1,147 @@
+# Esquemas de sesión, configuración, licencia, módulos, usuarios, auditoría y diagnóstico.
+
+Me:
+  type: object
+  description: Datos del usuario autenticado. La app los usa para elegir la sede activa (RN-55).
+  required: [userId, displayName, role, app, assignedBranches]
+  properties:
+    userId: { $ref: 'schemas.yaml#/Uuid' }
+    displayName: { type: string, examples: [Ana Pérez] }
+    email: { type: [string, 'null'], format: email }
+    role: { $ref: 'schemas.yaml#/Role' }
+    app: { $ref: 'schemas.yaml#/App' }
+    defaultBranchId: { oneOf: [{ $ref: 'schemas.yaml#/Uuid' }, { type: 'null' }] }
+    assignedBranches:
+      type: array
+      description: Sedes asignadas. Para el ADMIN, todas las sedes activas.
+      items: { $ref: 'branches.yaml#/BranchSummary' }
+    mustChangePassword: { type: boolean, description: 'Primer ingreso del administrador inicial (RN-37).' }
+
+ModuleState:
+  type: object
+  required: [code, inPlan, enabled]
+  properties:
+    code: { $ref: 'schemas.yaml#/ModuleCode' }
+    inPlan: { type: boolean, description: 'El plan de la licencia incluye el módulo (ADR-0006).' }
+    enabled: { type: boolean, description: 'El ADMIN lo tiene encendido.' }
+    requiredPlan: { $ref: 'schemas.yaml#/Plan' }
+    dependsOn:
+      type: array
+      items: { $ref: 'schemas.yaml#/ModuleCode' }
+      description: Por ejemplo, transfers depende de multi-branch (ADR-0005).
+
+ModuleToggle:
+  type: object
+  required: [enabled]
+  properties:
+    enabled: { type: boolean }
+
+License:
+  type: object
+  description: Estado de la licencia (ADR-0008). Nunca se devuelve el token completo.
+  required: [status, plan]
+  properties:
+    status: { type: string, enum: [NONE, VALID, GRACE_PERIOD, EXPIRED] }
+    plan: { $ref: 'schemas.yaml#/Plan' }
+    companyName: { type: [string, 'null'] }
+    expiresAt: { oneOf: [{ $ref: 'schemas.yaml#/Timestamp' }, { type: 'null' }] }
+    graceDaysLeft: { type: [integer, 'null'] }
+    limits:
+      type: object
+      properties:
+        maxBranches: { type: [integer, 'null'] }
+
+LicenseUpload:
+  type: object
+  required: [token]
+  properties:
+    token: { type: string, description: 'JWT firmado con Ed25519.' }
+
+CompanySettings:
+  type: object
+  description: Configuración de la empresa (una por instalación, decisión 4a de la #26).
+  required: [legalName, documentTypeId, documentNumber, country, currency, locale, timeZone, vatRegistered]
+  properties:
+    legalName: { type: string, maxLength: 160 }
+    tradeName: { type: [string, 'null'], maxLength: 160 }
+    documentTypeId: { $ref: 'schemas.yaml#/Uuid' }
+    documentNumber: { type: string }
+    checkDigit: { type: [string, 'null'] }
+    country: { $ref: 'schemas.yaml#/CountryCode' }
+    currency: { $ref: 'schemas.yaml#/CurrencyCode' }
+    currencyDecimals: { type: integer, minimum: 0, maximum: 4, description: 'Decimales para redondear (COP: 0, RN-49).' }
+    locale: { $ref: 'schemas.yaml#/LanguageTag' }
+    timeZone: { type: string, examples: [America/Bogota], description: 'Zona horaria IANA.' }
+    vatRegistered: { type: boolean, description: 'Responsable de IVA (RN-47).' }
+    address: { type: [string, 'null'] }
+    phone: { oneOf: [{ $ref: 'schemas.yaml#/PhoneNumber' }, { type: 'null' }] }
+    email: { type: [string, 'null'], format: email }
+    logoUrl: { type: [string, 'null'], format: uri, readOnly: true }
+    audit: { $ref: 'schemas.yaml#/AuditInfo' }
+
+UserInput:
+  type: object
+  required: [email, firstName, lastName, role, branchIds, defaultBranchId]
+  properties:
+    email: { type: string, format: email }
+    firstName: { type: string, maxLength: 80 }
+    lastName: { type: string, maxLength: 80 }
+    role: { $ref: 'schemas.yaml#/Role' }
+    branchIds: { type: array, minItems: 1, items: { $ref: 'schemas.yaml#/Uuid' }, description: 'Sedes asignadas (RN-55).' }
+    defaultBranchId: { $ref: 'schemas.yaml#/Uuid' }
+    active: { type: boolean, default: true }
+
+User:
+  allOf:
+    - { $ref: '#/UserInput' }
+    - type: object
+      required: [id, federated, audit]
+      properties:
+        id: { $ref: 'schemas.yaml#/Uuid' }
+        federated: { type: boolean, readOnly: true, description: 'Viene de AD/Entra ID; nombre y correo los gestiona el directorio (ADR-0014).' }
+        lastLoginAt: { oneOf: [{ $ref: 'schemas.yaml#/Timestamp' }, { type: 'null' }], readOnly: true }
+        audit: { $ref: 'schemas.yaml#/AuditInfo' }
+
+UserList:
+  type: object
+  required: [items, page]
+  properties:
+    items: { type: array, items: { $ref: '#/User' } }
+    page: { $ref: 'schemas.yaml#/OffsetPage' }
+
+AuditEntry:
+  type: object
+  required: [id, occurredAt, actor, action, entityType, entityId]
+  properties:
+    id: { $ref: 'schemas.yaml#/Uuid' }
+    occurredAt: { $ref: 'schemas.yaml#/Timestamp' }
+    actor: { type: string, description: 'Usuario que hizo el cambio.' }
+    app: { $ref: 'schemas.yaml#/App' }
+    action: { type: string, enum: [CREATE, UPDATE, DEACTIVATE, VOID, ENABLE, DISABLE, LICENSE_LOADED] }
+    entityType: { type: string, examples: [Product] }
+    entityId: { $ref: 'schemas.yaml#/Uuid' }
+    before: { type: [object, 'null'], additionalProperties: true }
+    after: { type: [object, 'null'], additionalProperties: true }
+    traceId: { type: string }
+
+AuditList:
+  type: object
+  required: [items, page]
+  properties:
+    items: { type: array, items: { $ref: '#/AuditEntry' } }
+    page: { $ref: 'schemas.yaml#/CursorPage' }
+
+Diagnostics:
+  type: object
+  description: Información para soporte (ADR-0020). Se puede copiar y enviar.
+  required: [version, license, services, generatedAt]
+  properties:
+    version: { type: string, examples: [1.0.0+build.42] }
+    license: { $ref: '#/License' }
+    modules: { type: array, items: { $ref: '#/ModuleState' } }
+    services:
+      type: object
+      properties:
+        database: { type: string, enum: [UP, DOWN] }
+        identityProvider: { type: string, enum: [UP, DOWN] }
+    generatedAt: { $ref: 'schemas.yaml#/Timestamp' }

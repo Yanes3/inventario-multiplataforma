@@ -1,0 +1,11 @@
+ETag:
+  description: Versión del recurso; se envía de vuelta en If-Match para editar (decisión 3c de la #26).
+  schema: { type: string }
+
+Location:
+  description: URL del recurso creado.
+  schema: { type: string, format: uri-reference }
+
+LicenseWarning:
+  description: Presente cuando la licencia está vencida y en período de gracia (RN-44). Indica los días restantes.
+  schema: { type: string, examples: ['grace-period; days-left=5'] }

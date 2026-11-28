@@ -1,0 +1,58 @@
+# Esquemas de sedes y numeración (ADR-0015).
+
+BranchSummary:
+  type: object
+  required: [id, code, name]
+  properties:
+    id: { $ref: 'schemas.yaml#/Uuid' }
+    code: { type: string, examples: [CEN] }
+    name: { type: string, examples: [Sede Centro] }
+
+BranchInput:
+  type: object
+  required: [code, name]
+  properties:
+    code: { type: string, maxLength: 10, description: 'Código corto único; se usa como prefijo sugerido de numeración.' }
+    name: { type: string, maxLength: 80 }
+    address: { type: [string, 'null'], maxLength: 200 }
+    city: { type: [string, 'null'], maxLength: 80 }
+    phone: { oneOf: [{ $ref: 'schemas.yaml#/PhoneNumber' }, { type: 'null' }] }
+    active: { type: boolean, default: true }
+
+Branch:
+  allOf:
+    - { $ref: '#/BranchInput' }
+    - type: object
+      required: [id, main, audit]
+      properties:
+        id: { $ref: 'schemas.yaml#/Uuid' }
+        main: { type: boolean, readOnly: true, description: '"Sede principal": siempre existe y no se inactiva (ADR-0005).' }
+        audit: { $ref: 'schemas.yaml#/AuditInfo' }
+
+NumberingRangeInput:
+  type: object
+  description: Resolución y rango autorizado (compatible con la numeración DIAN, RN-57).
+  required: [prefix, resolutionNumber, fromNumber, toNumber, validFrom, validTo]
+  properties:
+    prefix: { type: string, maxLength: 10, examples: [CEN] }
+    resolutionNumber: { type: string, maxLength: 40, examples: ['18764000001234'] }
+    fromNumber: { type: integer, format: int64, minimum: 1 }
+    toNumber: { type: integer, format: int64, minimum: 1 }
+    validFrom: { $ref: 'schemas.yaml#/Date' }
+    validTo: { $ref: 'schemas.yaml#/Date' }
+
+NumberingRange:
+  allOf:
+    - { $ref: '#/NumberingRangeInput' }
+    - type: object
+      required: [id, branchId, nextNumber, status, audit]
+      properties:
+        id: { $ref: 'schemas.yaml#/Uuid' }
+        branchId: { $ref: 'schemas.yaml#/Uuid' }
+        nextNumber: { type: integer, format: int64, readOnly: true }
+        status:
+          type: string
+          enum: [ACTIVE, WARNING, EXHAUSTED, EXPIRED, PENDING]
+          readOnly: true
+          description: WARNING = queda el 10 % del rango o faltan 30 días (RN-57).
+        audit: { $ref: 'schemas.yaml#/AuditInfo' }

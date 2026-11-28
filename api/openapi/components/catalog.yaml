@@ -1,0 +1,122 @@
+# Esquemas del módulo de catálogo (productos, impuestos, clientes, tipos de documento).
+
+TaxKind:
+  type: string
+  enum: [VAT, CONSUMPTION, HEALTH, OTHER]
+  description: VAT = IVA, CONSUMPTION = INC, HEALTH = impuesto saludable (ADR-0009).
+
+TaxMethod:
+  type: string
+  enum: [PERCENTAGE, FIXED_PER_UNIT]
+  description: Porcentaje sobre el precio o valor fijo por unidad (por ejemplo, IBUA por cada 100 ml).
+
+TaxInput:
+  type: object
+  required: [name, kind, method, rate, validFrom]
+  properties:
+    name: { type: string, maxLength: 80, examples: [IVA 19%] }
+    kind: { $ref: '#/TaxKind' }
+    method: { $ref: '#/TaxMethod' }
+    rate: { $ref: 'schemas.yaml#/Decimal', description: 'Porcentaje (19) o valor fijo por unidad.' }
+    validFrom: { $ref: 'schemas.yaml#/Date' }
+    validTo: { oneOf: [{ $ref: 'schemas.yaml#/Date' }, { type: 'null' }] }
+    active: { type: boolean, default: true, description: 'Un impuesto en uso no se borra: se desactiva (RN-45).' }
+
+Tax:
+  allOf:
+    - { $ref: '#/TaxInput' }
+    - type: object
+      required: [id, audit]
+      properties:
+        id: { $ref: 'schemas.yaml#/Uuid' }
+        audit: { $ref: 'schemas.yaml#/AuditInfo' }
+
+TaxList:
+  type: object
+  required: [items, page]
+  properties:
+    items: { type: array, items: { $ref: '#/Tax' } }
+    page: { $ref: 'schemas.yaml#/OffsetPage' }
+
+ProductInput:
+  type: object
+  required: [sku, name, unitPrice]
+  properties:
+    sku: { type: string, maxLength: 40, description: 'Único por empresa y editable (RN-51).', examples: [GAS-COCA-400] }
+    barcode: { type: [string, 'null'], maxLength: 20, description: 'EAN/UPC opcional, único (RN-51).', examples: ['7702535011287'] }
+    name: { type: string, maxLength: 120, examples: [Gaseosa Coca-Cola 400 ml] }
+    description: { type: [string, 'null'], maxLength: 500 }
+    unitPrice: { $ref: 'schemas.yaml#/Money', description: 'Precio sin impuestos (RN-12, RN-48).' }
+    taxIds:
+      type: array
+      items: { $ref: 'schemas.yaml#/Uuid' }
+      description: Impuestos que aplican al producto (RN-46).
+    defaultMinimumStock: { type: integer, minimum: 0, default: 0, description: 'Stock mínimo inicial para cada sede (RN-24, RN-58).' }
+    active: { type: boolean, default: true }
+
+Product:
+  allOf:
+    - { $ref: '#/ProductInput' }
+    - type: object
+      required: [id, priceWithTaxes, audit]
+      properties:
+        id: { $ref: 'schemas.yaml#/Uuid' }
+        priceWithTaxes:
+          $ref: 'schemas.yaml#/Money'
+          description: Precio con impuestos, calculado con los impuestos vigentes y el ajuste de responsable de IVA (RN-47, RN-48).
+          readOnly: true
+        audit: { $ref: 'schemas.yaml#/AuditInfo' }
+
+ProductList:
+  type: object
+  required: [items, page]
+  properties:
+    items: { type: array, items: { $ref: '#/Product' } }
+    page: { $ref: 'schemas.yaml#/OffsetPage' }
+
+DocumentType:
+  type: object
+  required: [id, code, name, country, validation]
+  properties:
+    id: { $ref: 'schemas.yaml#/Uuid' }
+    code: { type: string, examples: [NIT] }
+    name: { type: string, examples: [Número de Identificación Tributaria] }
+    country: { $ref: 'schemas.yaml#/CountryCode' }
+    validation:
+      type: string
+      description: Estrategia de validación del número, por país (ADR-0013 ajustado por la #26).
+      examples: [CO_NIT_CHECK_DIGIT]
+    active: { type: boolean }
+
+CustomerInput:
+  type: object
+  required: [documentTypeId, documentNumber, firstName]
+  properties:
+    documentTypeId: { $ref: 'schemas.yaml#/Uuid' }
+    documentNumber: { type: string, maxLength: 20, description: 'Único junto con el tipo de documento (RN-52).', examples: ['900123456'] }
+    checkDigit: { type: [string, 'null'], maxLength: 1, description: 'Dígito de verificación cuando el tipo lo exige (NIT en Colombia).', examples: ['8'] }
+    firstName: { type: string, maxLength: 80, description: 'Nombres o razón social (RN-08).' }
+    lastName: { type: [string, 'null'], maxLength: 80 }
+    email: { type: [string, 'null'], format: email }
+    phone: { oneOf: [{ $ref: 'schemas.yaml#/PhoneNumber' }, { type: 'null' }] }
+    address: { type: [string, 'null'], maxLength: 200 }
+    city: { type: [string, 'null'], maxLength: 80 }
+    birthDate: { oneOf: [{ $ref: 'schemas.yaml#/Date' }, { type: 'null' }], description: 'Anterior a hoy (RN-09).' }
+    active: { type: boolean, default: true, description: 'Solo el ADMIN puede inactivar (ADR-0004).' }
+
+Customer:
+  allOf:
+    - { $ref: '#/CustomerInput' }
+    - type: object
+      required: [id, walkIn, audit]
+      properties:
+        id: { $ref: 'schemas.yaml#/Uuid' }
+        walkIn: { type: boolean, readOnly: true, description: 'Es el cliente predefinido "Consumidor final" (RN-53).' }
+        audit: { $ref: 'schemas.yaml#/AuditInfo' }
+
+CustomerList:
+  type: object
+  required: [items, page]
+  properties:
+    items: { type: array, items: { $ref: '#/Customer' } }
+    page: { $ref: 'schemas.yaml#/OffsetPage' }

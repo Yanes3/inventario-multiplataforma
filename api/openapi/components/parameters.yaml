@@ -1,0 +1,91 @@
+# Parámetros y cabeceras compartidos (decisiones 3 y 5 de la #26).
+
+BranchHeader:
+  name: X-Branch-Id
+  in: header
+  required: true
+  description: Sede activa del usuario. La API valida que esté asignada (RN-55). El ADMIN puede usar cualquier sede.
+  schema: { $ref: 'schemas.yaml#/Uuid' }
+
+IdempotencyKey:
+  name: Idempotency-Key
+  in: header
+  required: false
+  description: >-
+    Clave única por operación de negocio. Una clave repetida con el mismo contenido devuelve la respuesta original sin
+    repetir la operación; con otro contenido responde 422 (RN-64, decisión 3d de la #26).
+  schema: { type: string, maxLength: 64 }
+
+IfMatch:
+  name: If-Match
+  in: header
+  required: true
+  description: ETag de la versión que se edita. Si cambió responde 412; si falta responde 428.
+  schema: { type: string }
+
+Id:
+  name: id
+  in: path
+  required: true
+  schema: { $ref: 'schemas.yaml#/Uuid' }
+
+Limit:
+  name: limit
+  in: query
+  description: Tamaño de página (máximo 200).
+  schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+
+Cursor:
+  name: cursor
+  in: query
+  description: Cursor opaco devuelto en `page.nextCursor`.
+  schema: { type: string }
+
+Page:
+  name: page
+  in: query
+  schema: { type: integer, minimum: 0, default: 0 }
+
+Size:
+  name: size
+  in: query
+  schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+
+Sort:
+  name: sort
+  in: query
+  description: Campo de orden; prefijo `-` para descendente. Ejemplo `-createdAt`.
+  schema: { type: string }
+
+Query:
+  name: q
+  in: query
+  description: Búsqueda por texto (prefijo, RN-11 y RN-15).
+  schema: { type: string }
+
+BranchFilter:
+  name: branchId
+  in: query
+  schema: { $ref: 'schemas.yaml#/Uuid' }
+
+From:
+  name: from
+  in: query
+  schema: { $ref: 'schemas.yaml#/Date' }
+
+To:
+  name: to
+  in: query
+  schema: { $ref: 'schemas.yaml#/Date' }
+
+Active:
+  name: active
+  in: query
+  description: Filtra por activos o inactivos (RN-34).
+  schema: { type: boolean }
+
+ReportFormat:
+  name: format
+  in: query
+  description: Formato del reporte.
+  schema: { type: string, enum: [json, pdf], default: json }

@@ -1,0 +1,168 @@
+# Esquemas compartidos por todos los módulos (ADR-0022, decisiones 2, 3 y 4 de la #26).
+
+Uuid:
+  type: string
+  format: uuid
+  description: Identificador UUIDv7 en texto (RFC 9562, ADR-0013).
+  examples: [0193a6f2-7c1e-7b3a-9f21-5d4c3b2a1f00]
+
+Timestamp:
+  type: string
+  format: date-time
+  description: Fecha y hora RFC 3339 con zona horaria.
+  examples: ['2026-12-18T10:30:00-05:00']
+
+Date:
+  type: string
+  format: date
+  examples: ['2026-12-18']
+
+CurrencyCode:
+  type: string
+  pattern: '^[A-Z]{3}$'
+  description: Código de moneda ISO 4217.
+  examples: [COP]
+
+CountryCode:
+  type: string
+  pattern: '^[A-Z]{2}$'
+  description: Código de país ISO 3166-1 alfa-2.
+  examples: [CO]
+
+LanguageTag:
+  type: string
+  description: Etiqueta de idioma BCP 47.
+  examples: [es-CO]
+
+PhoneNumber:
+  type: string
+  pattern: '^\+[1-9]\d{6,14}$'
+  description: Teléfono en formato E.164.
+  examples: ['+573001234567']
+
+Decimal:
+  type: string
+  pattern: '^-?\d+(\.\d+)?$'
+  description: Número decimal exacto en texto (evita la pérdida de precisión de los flotantes).
+  examples: ['12500']
+
+Money:
+  type: object
+  description: Monto en una moneda ISO 4217. El monto va como texto decimal exacto.
+  required: [amount, currency]
+  properties:
+    amount: { $ref: '#/Decimal' }
+    currency: { $ref: '#/CurrencyCode' }
+  examples:
+    - { amount: '12500', currency: COP }
+
+Quantity:
+  type: integer
+  format: int32
+  minimum: 1
+  description: Cantidad entera mayor que cero (RN-17, RN-25).
+  examples: [3]
+
+Role:
+  type: string
+  enum: [ADMIN, EMPLOYEE]
+  description: Rol del usuario (ADR-0004). EMPLOYEE equivale a EMPLEADO.
+
+App:
+  type: string
+  enum: [web, desktop, mobile]
+  description: App cliente (cliente de Keycloak, claim azp).
+
+Plan:
+  type: string
+  enum: [BASIC, PROFESSIONAL, ENTERPRISE]
+
+ModuleCode:
+  type: string
+  enum: [core, inventory-advanced, csv-import, multi-branch, transfers, dashboard]
+  description: Módulo activable (ADR-0005).
+
+AuditInfo:
+  type: object
+  description: Datos comunes de auditoría y versión (decisión 4 de la #26).
+  readOnly: true
+  required: [createdAt, updatedAt, version]
+  properties:
+    createdAt: { $ref: '#/Timestamp' }
+    updatedAt: { $ref: '#/Timestamp' }
+    createdBy: { type: string, description: Usuario (sub de Keycloak) que creó el registro. }
+    updatedBy: { type: string }
+    version: { type: integer, format: int64, description: Versión para ETag / If-Match. }
+
+Problem:
+  type: object
+  description: Error en formato RFC 9457 (Problem Details) con extensiones propias.
+  required: [type, title, status, code, traceId]
+  properties:
+    type: { type: string, format: uri, examples: ['https://stockia.dev/problems/insufficient-stock'] }
+    title: { type: string, examples: [Stock insuficiente] }
+    status: { type: integer, examples: [409] }
+    detail: { type: string, examples: ['No hay stock suficiente para 2 productos'] }
+    instance: { type: string, format: uri-reference }
+    code:
+      type: string
+      description: Código estable en inglés; el cliente lo traduce (i18n).
+      examples: [INSUFFICIENT_STOCK]
+    rule:
+      type: string
+      pattern: '^RN-\d{2,3}$'
+      description: Regla de negocio violada (docs/REGLAS-NEGOCIO.md).
+      examples: [RN-28]
+    traceId:
+      type: string
+      description: Código de referencia para soporte (RN-69).
+      examples: [7F3A-21]
+    requiredPlan:
+      $ref: '#/Plan'
+      description: Solo en MODULE_NOT_IN_PLAN — plan que habilita el módulo (ADR-0006).
+    errors:
+      type: array
+      items: { $ref: '#/FieldError' }
+
+FieldError:
+  type: object
+  required: [field, code]
+  properties:
+    field: { type: string, examples: ['lines[0].quantity'] }
+    code: { type: string, examples: [EXCEEDS_STOCK] }
+    message: { type: string }
+    meta:
+      type: object
+      additionalProperties: true
+      examples: [{ available: '3' }]
+
+CursorPage:
+  type: object
+  description: Metadatos de paginación por cursor (listas que crecen).
+  required: [limit, hasMore]
+  properties:
+    limit: { type: integer }
+    hasMore: { type: boolean }
+    nextCursor: { type: [string, 'null'], description: Cursor opaco para pedir la página siguiente. }
+
+OffsetPage:
+  type: object
+  description: Metadatos de paginación por número de página (catálogos pequeños).
+  required: [page, size, totalElements, totalPages]
+  properties:
+    page: { type: integer, minimum: 0 }
+    size: { type: integer }
+    totalElements: { type: integer, format: int64 }
+    totalPages: { type: integer }
+
+TaxBreakdown:
+  type: object
+  description: Valor de un impuesto aplicado (copia histórica en la factura).
+  required: [taxId, name, kind, method, rate, amount]
+  properties:
+    taxId: { $ref: '#/Uuid' }
+    name: { type: string, examples: [IVA 19%] }
+    kind: { $ref: 'catalog.yaml#/TaxKind' }
+    method: { $ref: 'catalog.yaml#/TaxMethod' }
+    rate: { $ref: '#/Decimal', description: Porcentaje o valor fijo según el método. }
+    amount: { $ref: '#/Money' }

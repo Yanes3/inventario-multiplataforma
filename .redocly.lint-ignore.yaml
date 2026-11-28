@@ -1,0 +1,5 @@
+# Excepciones explícitas del linter. Cada entrada debe justificarse.
+# /actuator/health es público y no tiene respuestas 4xx (solo 200/503).
+api/openapi/paths/reports.yaml:
+  operation-4xx-response:
+    - '#/health/get/responses'

@@ -1,0 +1,66 @@
+# Linter y bundle del contrato OpenAPI (decisión 6 de la #26, ADR-0022).
+# Uso:  npx @redocly/cli lint     ·     npx @redocly/cli bundle inventario@v1 --output api/openapi/build/inventario-v1.bundled.yaml
+
+apis:
+  inventario@v1:
+    root: api/openapi/inventario-v1.yaml
+
+extends:
+  - recommended
+
+rules:
+  # Convenciones de forma (decisión 2)
+  paths-kebab-case: error
+  operation-operationId: error
+  operation-summary: error
+  operation-4xx-response: error
+  no-server-trailing-slash: error
+  security-defined: error
+  no-server-example.com: off   # localhost es legítimo: entorno local y mock
+  info-license-strict: off     # licencia propietaria sin URL pública
+
+  # Todo error 4xx debe ser Problem Details (decisión 3b)
+  rule/error-responses-problem-json:
+    subject:
+      type: MediaTypesMap
+    where:
+      - subject:
+          type: Response
+          filterInParentKeys: ['400', '401', '403', '404', '409', '412', '422', '428']
+        assertions:
+          defined: true
+    assertions:
+      required: [application/problem+json]
+    message: Las respuestas de error deben usar application/problem+json (RFC 9457).
+    severity: error
+
+  # Permisos y trazabilidad en cada operación (decisión 5)
+  rule/operation-x-roles:
+    subject: { type: Operation, property: x-roles }
+    assertions: { defined: true, nonEmpty: true }
+    message: Cada operación debe declarar x-roles.
+    severity: error
+  rule/operation-x-apps:
+    subject: { type: Operation, property: x-apps }
+    assertions: { defined: true, nonEmpty: true }
+    message: Cada operación debe declarar x-apps.
+    severity: error
+  rule/operation-x-module:
+    subject: { type: Operation, property: x-module }
+    assertions:
+      defined: true
+      enum: [core, inventory-advanced, csv-import, multi-branch, transfers, dashboard, public]
+    message: Cada operación debe declarar x-module con un módulo válido.
+    severity: error
+  rule/operation-x-rules:
+    subject: { type: Operation, property: x-rules }
+    assertions: { defined: true }
+    message: Cada operación debe declarar x-rules (lista de RN-xx; vacía solo si no aplica ninguna).
+    severity: error
+
+  # Propiedades JSON en camelCase (decisión 2)
+  rule/schema-properties-camel-case:
+    subject: { type: SchemaProperties }
+    assertions: { casing: camelCase }
+    message: Las propiedades JSON deben estar en camelCase.
+    severity: error

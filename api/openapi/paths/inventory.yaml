@@ -1,0 +1,232 @@
+# Inventario: entradas, stock, ajustes, kardex, alertas y traslados.
+
+goods-receipts:
+  get:
+    operationId: listGoodsReceipts
+    tags: [Inventory]
+    summary: Listar entradas de mercancía
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, mobile]
+    x-module: core
+    x-rules: [RN-25, RN-55]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - { name: supplierDocument, in: query, schema: { type: string } }
+      - $ref: '../components/parameters.yaml#/From'
+      - $ref: '../components/parameters.yaml#/To'
+      - $ref: '../components/parameters.yaml#/Limit'
+      - $ref: '../components/parameters.yaml#/Cursor'
+    responses:
+      '200':
+        description: Entradas.
+        content: { application/json: { schema: { $ref: '../components/inventory.yaml#/GoodsReceiptList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+  post:
+    operationId: createGoodsReceipt
+    tags: [Inventory]
+    summary: Registrar una entrada de mercancía
+    description: >-
+      Suma stock y recalcula el costo promedio en la misma transacción. 409 DUPLICATE_SUPPLIER_DOCUMENT si el documento
+      del proveedor ya existe (RN-65); 409 CONFIRMATION_REQUIRED si hay alertas sin confirmar (RN-66). El móvil no crea
+      productos (RN-67).
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, mobile]
+    x-module: core
+    x-rules: [RN-25, RN-30, RN-55, RN-63, RN-64, RN-65, RN-66, RN-67, RN-70]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchHeader'
+      - $ref: '../components/parameters.yaml#/IdempotencyKey'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/inventory.yaml#/GoodsReceiptInput' } } }
+    responses:
+      '201':
+        description: Entrada registrada.
+        headers: { Location: { $ref: '../components/headers.yaml#/Location' } }
+        content: { application/json: { schema: { $ref: '../components/inventory.yaml#/GoodsReceipt' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '422': { $ref: '../components/responses.yaml#/UnprocessableEntity' }
+
+goods-receipt-by-id:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  get:
+    operationId: getGoodsReceipt
+    tags: [Inventory]
+    summary: Consultar una entrada
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, mobile]
+    x-module: core
+    x-rules: [RN-25]
+    responses:
+      '200':
+        description: Entrada.
+        content: { application/json: { schema: { $ref: '../components/inventory.yaml#/GoodsReceipt' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+
+stock:
+  get:
+    operationId: listStock
+    tags: [Inventory]
+    summary: Consultar stock por sede
+    description: Se puede consultar cualquier sede; las no asignadas vienen con readOnly=true (RN-56).
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: core
+    x-rules: [RN-24, RN-29, RN-56, RN-58]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - { name: productId, in: query, schema: { $ref: '../components/schemas.yaml#/Uuid' } }
+      - $ref: '../components/parameters.yaml#/Query'
+      - $ref: '../components/parameters.yaml#/Page'
+      - $ref: '../components/parameters.yaml#/Size'
+    responses:
+      '200':
+        description: Niveles de stock.
+        content: { application/json: { schema: { $ref: '../components/inventory.yaml#/StockLevelList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+stock-adjustments:
+  post:
+    operationId: createStockAdjustment
+    tags: [Inventory]
+    summary: Registrar un ajuste de inventario (solo ADMIN, desde la web)
+    x-roles: [ADMIN]
+    x-apps: [web]
+    x-module: inventory-advanced
+    x-rules: [RN-26, RN-27, RN-30, RN-31, RN-35, RN-70]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchHeader'
+      - $ref: '../components/parameters.yaml#/IdempotencyKey'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/inventory.yaml#/StockAdjustmentInput' } } }
+    responses:
+      '201':
+        description: Ajuste registrado.
+        content: { application/json: { schema: { $ref: '../components/inventory.yaml#/StockAdjustment' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '422': { $ref: '../components/responses.yaml#/UnprocessableEntity' }
+
+stock-ledger:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  get:
+    operationId: getStockLedger
+    tags: [Inventory]
+    summary: Kardex de un producto
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, mobile]
+    x-module: inventory-advanced
+    x-rules: [RN-33, RN-70]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - $ref: '../components/parameters.yaml#/From'
+      - $ref: '../components/parameters.yaml#/To'
+      - $ref: '../components/parameters.yaml#/Limit'
+      - $ref: '../components/parameters.yaml#/Cursor'
+    responses:
+      '200':
+        description: Movimientos con saldo.
+        content: { application/json: { schema: { $ref: '../components/inventory.yaml#/StockLedger' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+
+stock-alerts:
+  get:
+    operationId: listStockAlerts
+    tags: [Inventory]
+    summary: Alertas de stock mínimo
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, desktop, mobile]
+    x-module: inventory-advanced
+    x-rules: [RN-32, RN-58]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+    responses:
+      '200':
+        description: Productos con stock ≤ mínimo, ordenados por faltante.
+        content: { application/json: { schema: { type: array, items: { $ref: '../components/inventory.yaml#/StockAlert' } } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+
+transfers:
+  get:
+    operationId: listTransfers
+    tags: [Transfers]
+    summary: Listar traslados
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, mobile]
+    x-module: transfers
+    x-rules: [RN-55]
+    parameters:
+      - { name: status, in: query, schema: { $ref: '../components/inventory.yaml#/TransferStatus' } }
+      - $ref: '../components/parameters.yaml#/BranchFilter'
+      - $ref: '../components/parameters.yaml#/Limit'
+      - $ref: '../components/parameters.yaml#/Cursor'
+    responses:
+      '200':
+        description: Traslados.
+        content: { application/json: { schema: { $ref: '../components/inventory.yaml#/TransferList' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+  post:
+    operationId: createTransfer
+    tags: [Transfers]
+    summary: Enviar un traslado a otra sede
+    description: Descuenta stock en origen (TRANSFER_OUT) y lo deja en tránsito.
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, mobile]
+    x-module: transfers
+    x-rules: [RN-27, RN-30, RN-55]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchHeader'
+      - $ref: '../components/parameters.yaml#/IdempotencyKey'
+    requestBody:
+      required: true
+      content: { application/json: { schema: { $ref: '../components/inventory.yaml#/TransferInput' } } }
+    responses:
+      '201':
+        description: Traslado enviado.
+        content: { application/json: { schema: { $ref: '../components/inventory.yaml#/Transfer' } } }
+      '400': { $ref: '../components/responses.yaml#/BadRequest' }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '422': { $ref: '../components/responses.yaml#/UnprocessableEntity' }
+
+transfer-receipt:
+  parameters:
+    - $ref: '../components/parameters.yaml#/Id'
+  post:
+    operationId: receiveTransfer
+    tags: [Transfers]
+    summary: Recibir un traslado en la sede destino
+    description: Suma stock en destino (TRANSFER_IN). X-Branch-Id debe ser la sede destino.
+    x-roles: [ADMIN, EMPLOYEE]
+    x-apps: [web, mobile]
+    x-module: transfers
+    x-rules: [RN-30, RN-55]
+    parameters:
+      - $ref: '../components/parameters.yaml#/BranchHeader'
+      - $ref: '../components/parameters.yaml#/IdempotencyKey'
+    responses:
+      '200':
+        description: Traslado recibido.
+        content: { application/json: { schema: { $ref: '../components/inventory.yaml#/Transfer' } } }
+      '401': { $ref: '../components/responses.yaml#/Unauthorized' }
+      '403': { $ref: '../components/responses.yaml#/Forbidden' }
+      '404': { $ref: '../components/responses.yaml#/NotFound' }
+      '409': { $ref: '../components/responses.yaml#/Conflict' }
+      '422': { $ref: '../components/responses.yaml#/UnprocessableEntity' }

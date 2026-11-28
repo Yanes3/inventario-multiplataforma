@@ -1,0 +1,111 @@
+# Esquemas de importación CSV, reportes e indicadores.
+
+ImportType:
+  type: string
+  enum: [products, customers, initial-stock]
+
+ImportResult:
+  type: object
+  description: Resultado de validar o importar un CSV. Todo o nada (RN-40, RN-41).
+  required: [type, dryRun, totalRows, validRows, imported, errors]
+  properties:
+    type: { $ref: '#/ImportType' }
+    dryRun: { type: boolean }
+    totalRows: { type: integer }
+    validRows: { type: integer }
+    imported: { type: boolean, description: 'Falso si hubo cualquier error (no se graba nada).' }
+    created: { type: integer }
+    updated: { type: integer }
+    errors:
+      type: array
+      items:
+        type: object
+        required: [row, field, code]
+        properties:
+          row: { type: integer, description: 'Fila del archivo (1 = encabezado).' }
+          field: { type: string }
+          code: { type: string, examples: [DUPLICATE_SKU] }
+          message: { type: string }
+
+SalesReport:
+  type: object
+  required: [from, to, totals, byDay]
+  properties:
+    from: { $ref: 'schemas.yaml#/Date' }
+    to: { $ref: 'schemas.yaml#/Date' }
+    branchId: { oneOf: [{ $ref: 'schemas.yaml#/Uuid' }, { type: 'null' }] }
+    userId: { type: [string, 'null'], description: 'Presente en el cierre de caja del EMPLEADO.' }
+    totals:
+      type: object
+      description: Ventas netas (sin anuladas, RN-62).
+      required: [invoiceCount, subtotal, taxTotal, total]
+      properties:
+        invoiceCount: { type: integer }
+        voidedCount: { type: integer }
+        subtotal: { $ref: 'schemas.yaml#/Money' }
+        taxTotal: { $ref: 'schemas.yaml#/Money' }
+        total: { $ref: 'schemas.yaml#/Money' }
+    taxTotals: { type: array, items: { $ref: 'schemas.yaml#/TaxBreakdown' } }
+    byDay:
+      type: array
+      items:
+        type: object
+        required: [date, invoiceCount, total]
+        properties:
+          date: { $ref: 'schemas.yaml#/Date' }
+          invoiceCount: { type: integer }
+          total: { $ref: 'schemas.yaml#/Money' }
+
+InventoryReport:
+  type: object
+  required: [generatedAt, items, totalValue]
+  properties:
+    generatedAt: { $ref: 'schemas.yaml#/Timestamp' }
+    branchId: { oneOf: [{ $ref: 'schemas.yaml#/Uuid' }, { type: 'null' }] }
+    items: { type: array, items: { $ref: 'inventory.yaml#/StockLevel' } }
+    totalValue: { $ref: 'schemas.yaml#/Money', description: 'Valoración a costo promedio (RN-70).' }
+
+VoidanceReport:
+  type: object
+  required: [from, to, items]
+  properties:
+    from: { $ref: 'schemas.yaml#/Date' }
+    to: { $ref: 'schemas.yaml#/Date' }
+    items:
+      type: array
+      items:
+        type: object
+        required: [branchId, voidedBy, reasonCode, count, total]
+        properties:
+          branchId: { $ref: 'schemas.yaml#/Uuid' }
+          voidedBy: { type: string }
+          reasonCode: { type: string }
+          count: { type: integer }
+          total: { $ref: 'schemas.yaml#/Money' }
+
+Dashboard:
+  type: object
+  required: [generatedAt, salesToday, salesMonth, stockAlerts, topProducts]
+  properties:
+    generatedAt: { $ref: 'schemas.yaml#/Timestamp' }
+    salesToday: { $ref: 'schemas.yaml#/Money' }
+    salesMonth: { $ref: 'schemas.yaml#/Money' }
+    invoicesToday: { type: integer }
+    stockAlerts: { type: integer }
+    pendingVoidanceRequests: { type: integer }
+    topProducts:
+      type: array
+      items:
+        type: object
+        required: [productId, name, quantity, total]
+        properties:
+          productId: { $ref: 'schemas.yaml#/Uuid' }
+          name: { type: string }
+          quantity: { type: integer }
+          total: { $ref: 'schemas.yaml#/Money' }
+
+Health:
+  type: object
+  required: [status]
+  properties:
+    status: { type: string, enum: [UP, DOWN] }
